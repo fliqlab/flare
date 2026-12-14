@@ -292,7 +292,7 @@ export function define({ shot, set }) {
   for (const c of ['T01.3.1', 'T01.4.1', 'T01.4.3']) {
     shot(`PLATE.${c}.alicia`, {
       dep: `${c}.alicia`, edit: { refs: [`art/cgi/v4/${c}.alicia.1.jpg`], notes: 'Image 1 is the finished shot.' },
-      shot: 'Edit image 1: turn only the young woman\'s outfit into a plain sleeveless fitted midi dress and simple shoes made of smooth matte light-grey clay, like an unpainted plaster sculpture of the clothes. Her face, skin, hair and hands stay fully real and in natural colour. Keep everything else in image 1 exactly the same: the camera, her pose, every other person, the place and the light.',
+      shot: 'Edit image 1: replace the young woman\'s clothes, bag and shoes with a plain sleeveless fitted midi dress and simple heels sculpted from smooth matte light-grey clay: one flat uniform grey, no fabric texture, no pattern, no colour, no shine, exactly like an unpainted plaster statue of the clothes. Only the clothes are clay: her face, skin, hair and hands stay fully real and in natural colour. Keep everything else in image 1 exactly the same: the camera, her pose, every other person, the place and the light.',
     });
   }
 

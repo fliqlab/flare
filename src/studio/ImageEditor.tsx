@@ -11,7 +11,7 @@ export function Editor({ name, img, data, variant, ov, reload, current }: { name
   const [refs, setRefs] = useState<string[]>(img.refs ?? []);
   const [useCurrent, setUseCurrent] = useState(!img.prompt && !!current);
   const [cands, setCands] = useState<{ url: string; cost?: number; err?: string; busy?: boolean; id: number; model?: string; note?: string }[]>([]);
-  const [model, setModelState] = useState<Model>(() => (localStorage.getItem(MODEL_KEY) === 'nano' ? 'nano' : 'flux'));
+  const [model, setModelState] = useState<Model>(() => (localStorage.getItem(MODEL_KEY) === 'flux' ? 'flux' : 'nano'));
   const setModel = (m: Model) => { localStorage.setItem(MODEL_KEY, m); setModelState(m); };
   const [msg, setMsg] = useState('');
   const [addRef, setAddRef] = useState('');

@@ -15,6 +15,9 @@ await mkdir(OUT, { recursive: true });
 await mkdir(REFS, { recursive: true });
 const exists = (f) => access(f).then(() => true, () => false);
 const recipes = JSON.parse(await readFile('art/cgi/v3/recipes.json', 'utf8'));
+// the Nano Banana 2 rebuild (art/cgi/v4, scripts/gen-nb.mjs) replaces the v3 recipes it covers
+const v4 = JSON.parse(await readFile('art/cgi/v4/prompts.json', 'utf8'));
+for (const [name, r] of Object.entries(v4)) recipes[name] = { prompt: r.prompt, refs: r.refs, size: /^MEM\.[HM]C\d+$/.test(name) ? [1024, 1024] : [768, 1376], model: 'nano' };
 const photoManifest = JSON.parse(await readFile('content/media-manifest.json', 'utf8'));
 const cgiMedia = (await readdir('variants/cgi/media')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
 const photoMedia = (await readdir('public/media')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
@@ -48,7 +51,7 @@ for (const name of new Set([...cgiMedia, ...Object.keys(recipes)])) {
   const media = cgiMedia.includes(name);
   // intermediates (plates, outfit refs...) are not game media: they are shown from refs/
   const view = media ? `../cgi/media/${name}.webp` : `refs/${refs[refKey(`art/cgi/v3/${name}.jpg`)]}`;
-  cgi[name] = { group: group(name), view, media, ...(r ? { prompt: r.prompt, refs: r.refs.map(refKey), size: r.size } : {}) };
+  cgi[name] = { group: group(name), view, media, ...(r ? { prompt: r.prompt, refs: r.refs.map(refKey), size: r.size, model: r.model } : {}) };
 }
 const photoPrompt = Object.fromEntries(photoManifest.shots.map((s) => [s.code, s.prompt]));
 const photo = {};

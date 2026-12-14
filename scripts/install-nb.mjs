@@ -33,7 +33,7 @@ for (const c of codes) {
   if (av) {
     for (const d of ['T01', 'K01']) webp(src, `LOOK.${d}.${av}`, 'scale=720:-2');
     // the round face for the avatar picker: the top of her reference portrait
-    webp(`${REF}/CHAR.${av}.jpg`, `AVATAR.${av}.face`, "crop='min(iw,ih)*0.62':'min(iw,ih)*0.62':(iw-ow)/2:ih*0.06,scale=160:160");
+    webp(`${REF}/CHAR.${av}.jpg`, `AVATAR.${av}.face`, av === 'rose' ? "crop='min(iw,ih)*0.4':'min(iw,ih)*0.4':(iw-ow)/2:ih*0.07,scale=160:160" : "crop='min(iw,ih)*0.62':'min(iw,ih)*0.62':(iw-ow)/2:ih*0.06,scale=160:160");
   }
   if (c === 'MODEL.TUT01') webp(src, 'LOOK.TUT01', 'scale=720:-2');
 }
