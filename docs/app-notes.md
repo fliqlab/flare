@@ -48,3 +48,20 @@ Saved as given, so nothing is lost. Status is tracked at the end.
 
 - Script edits auto-save but no longer go live in the app on their own. A Deploy button pinned to the bottom
   right of the script page puts the saved script live.
+
+## Studio, second message (same day)
+
+- Deploy runs a check first: spelling, grammar and tense (all narration in the present tense, unless characters
+  talk about the past). Those it just fixes, without asking.
+- It also reads the whole script for plot holes and continuity errors and pops those up for approval, each with
+  the choice to edit it or approve it as is. Never make up errors that aren't there: verify each is a real story
+  error before flagging it.
+- Images can be added to the script the same way narration and dialogue lines can.
+- Choices and good/bad date results: some branches (not the default one) show the previous image behind them
+  instead of the current one. Fix it so the image stays consistent whatever is chosen, or allow a custom image
+  per choice / result.
+- Establishing shots don't show up in Studio. They should.
+- Images get lost once used in one place: keep a library of everything ever used, so any image can be reused or
+  switched in.
+- Instead of a dropdown, a searchable list of references with small low-res thumbnails while scrolling.
+- Set how much chemistry each choice adds or takes away; some choices can lower chemistry.
