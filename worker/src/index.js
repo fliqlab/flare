@@ -22,7 +22,10 @@
 //   POST /studio/save-image { variant, name, url, prompt }   keep a re-roll as <name>
 //   POST /studio/revert-image { variant, name }               back to the built image
 //   POST /studio/line { variant, id, text, orig }             edit a script line (text null = revert; legacy)
-//   POST /studio/script { variant, story, memories, base, rev } the whole edited script (story null = discard)
+//   POST /studio/script { variant, story, memories, base, rev } save the whole edited script as the draft (story null = discard all)
+//   POST /studio/draft { variant }                            -> { draft } the saved draft, if any
+//   POST /studio/deploy { variant, rev }                      the draft goes live in the game
+//   POST /studio/ai { task: copy|plot|verify, ... }           the checks Deploy runs (spelling/grammar/tense, plot holes)
 // KV binding STUDIO holds ov:<variant> (the overrides JSON) and img:<variant>:<name> (image bytes).
 // Secrets: RUNWARE_API_KEY (required), ANTHROPIC_API_KEY (optional, used for /line if set).
 // Vars: ALLOWED_ORIGINS (comma list), ASSET_HOSTS (comma list of hosts allowed in image URLs),
@@ -276,22 +279,127 @@ async function studio(path, body, env, selfHost) {
     return { ok: true };
   }
   if (path === '/studio/script') {
-    // The whole edited script (story + memory scenes), so lines and images can be added, removed and moved.
-    // rev guards against two tabs overwriting each other; story null discards the live script edits.
+    // Saves the whole edited script (story + memory scenes) as the DRAFT: it autosaves here and only goes
+    // live in the game with /studio/deploy. rev guards against two tabs overwriting each other.
+    // story null discards: the draft and the live script edits both go, back to the repo's script.
+    const draft = await env.STUDIO.get(`draft:${variant}`, 'json');
     const ov = await readOv(env, variant);
-    const rev = ov.script?.rev ?? 0;
+    const rev = draft?.rev ?? ov.script?.rev ?? 0;
     if (Number(body.rev ?? 0) !== rev) throw Object.assign(new Error(`conflict: the script was saved elsewhere (now at rev ${rev}); reload to get it`), { status: 409 });
-    if (body.story == null) { delete ov.script; await writeOv(env, variant, ov); return { ok: true, rev: 0 }; }
+    if (body.story == null) { delete ov.script; await writeOv(env, variant, ov); await env.STUDIO.delete(`draft:${variant}`); return { ok: true, rev: 0 }; }
     const st = body.story; const mem = body.memories;
     if (typeof st !== 'object' || typeof st.episodes !== 'object' || typeof st.dates !== 'object' || typeof mem !== 'object' || mem === null) throw new Error('bad script');
     const size = JSON.stringify(st).length + JSON.stringify(mem).length;
     if (size > 2e6) throw new Error('script too big');
-    ov.script = { story: st, memories: mem, base: clip(body.base, 40), rev: rev + 1, at: Date.now() };
-    ov.lines = {}; // single-line edits are folded into the whole script from now on
-    await writeOv(env, variant, ov);
+    const next = { story: st, memories: mem, base: clip(body.base, 40), rev: rev + 1, at: Date.now() };
+    await env.STUDIO.put(`draft:${variant}`, JSON.stringify(next));
     return { ok: true, rev: rev + 1 };
   }
+  if (path === '/studio/draft') {
+    const draft = await env.STUDIO.get(`draft:${variant}`, 'json');
+    return { draft: draft || null };
+  }
+  if (path === '/studio/deploy') {
+    // the saved draft goes live in the game
+    const draft = await env.STUDIO.get(`draft:${variant}`, 'json');
+    if (!draft) throw new Error('nothing to deploy: no saved draft');
+    if (Number(body.rev ?? 0) !== draft.rev) throw Object.assign(new Error(`conflict: the draft is at rev ${draft.rev}; reload`), { status: 409 });
+    const ov = await readOv(env, variant);
+    ov.script = { ...draft, deployed: Date.now() };
+    ov.lines = {};
+    await writeOv(env, variant, ov);
+    return { ok: true, rev: draft.rev, at: ov.script.deployed };
+  }
+  if (path === '/studio/ai') return scriptCheck(body, env);
   throw new Error('not found');
+}
+
+// ---- the checks Deploy runs on the script (studio only)
+const CHECK_MODEL = (env, task) => (task === 'copy' ? env.COPY_MODEL : env.CHECK_MODEL) || 'anthropic:claude@opus-4.8';
+const PREMISE = 'Flare is a romance visual novel. Alicia (the player can rename her and pick her look), 23, a Latina fashion designer in Brooklyn, is pulled by "the Fragment" (a talking solar-flare orb) between timelines: in each one her life is built around a different man (Daniel, her college friend; Theo, a secret street artist; Kai, a guarded billionaire childhood friend). Time jumps, flashbacks, glitches, memory flashes and alternative timelines are part of the design: things that differ BETWEEN timelines are intended, not errors.';
+async function ask(env, prompt, task) {
+  const r = await runware(env, { taskType: 'textInference', model: CHECK_MODEL(env, task), includeCost: true, messages: [{ role: 'user', content: prompt }] });
+  const text = r.text ?? r.content ?? r.choices?.[0]?.message?.content ?? '';
+  return { json: jsonFrom(text), cost: r.cost };
+}
+/** The first complete JSON object in a reply (models sometimes wrap it in prose or code fences). */
+function jsonFrom(text) {
+  const t = String(text);
+  for (let start = t.indexOf('{'); start >= 0; start = t.indexOf('{', start + 1)) {
+    let depth = 0, str = false, esc = false;
+    for (let i = start; i < t.length; i++) {
+      const c = t[i];
+      if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; }
+      if (c === '"') str = true; else if (c === '{') depth++; else if (c === '}' && --depth === 0) {
+        try { return JSON.parse(t.slice(start, i + 1)); } catch { break; }
+      }
+    }
+  }
+  throw new Error('the checker gave no JSON');
+}
+async function scriptCheck(body, env) {
+  const task = body.task;
+  if (task === 'copy') {
+    // spelling, grammar and tense, fixed without asking; a second, sceptical pass keeps only real fixes
+    const lines = (Array.isArray(body.lines) ? body.lines : []).slice(0, 220).map((l) => ({ id: clip(l.id, 80), kind: clip(l.kind, 8), who: clip(l.who, 20), text: clip(l.text, 700) }));
+    const context = clip(body.context, 60000);
+    const rules = `Tense: narration (NARRATION rows) tells the story in the present tense ("I walk in", "he smiles"). A sentence about something that happened BEFORE the moment being narrated stays in the past tense and is correct: backstory ("It took me years of saving to open my label", "Daniel lent me a pen in freshman year"), what happened earlier ("Which is why I didn't go last time"), a flashback's aftermath. Only a verb that narrates the current moment in the past tense is wrong.
+Dialogue keeps each character's voice, slang, fragments and casual style: only clear typos and broken grammar are wrong, never style or word choice ("had a date", "I don't believe it" are fine).
+Never rephrase, restyle, shorten or change meaning, names, punctuation style or line breaks.`;
+    const prompt = `${PREMISE}
+You copy-edit lines of its script: fix only spelling mistakes, grammar mistakes and wrong tense.
+${rules}
+The episode, for context (rows are [id] SPEAKER: text):
+${context}
+Lines to check (JSON): ${JSON.stringify(lines)}
+Only list a line that has a real mistake. Most lines are fine; an empty list is a good answer.
+Reply with JSON only: {"fixes":[{"id":"<id>","text":"<the whole corrected line>","why":"<a few words: spelling|grammar|tense and what>"}]}`;
+    const first = await ask(env, prompt, 'copy');
+    const orig = new Map(lines.map((l) => [l.id, l.text]));
+    let fixes = (first.json.fixes || []).filter((f) => orig.has(f.id) && typeof f.text === 'string' && f.text.trim() && f.text !== orig.get(f.id));
+    let cost = first.cost || 0;
+    if (fixes.length) {
+      const check = `${PREMISE}
+An editor proposed these corrections to lines of the script. Check each one sceptically against the rules and the episode. Keep a correction only if the original line has a real spelling mistake, a real grammar mistake, or narration of the current moment in the past tense, and the correction fixes only that.
+${rules}
+The episode, for context:
+${context}
+Proposed (JSON): ${JSON.stringify(fixes.map((f) => ({ id: f.id, original: orig.get(f.id), corrected: f.text, why: f.why })))}
+Reply with JSON only: {"verdicts":[{"id":"<id>","reasoning":"<short>","keep":true or false}]}`;
+      const second = await ask(env, check, 'copy');
+      cost += second.cost || 0;
+      const keep = new Set((second.json.verdicts || []).filter((v) => v.keep === true).map((v) => v.id));
+      fixes = fixes.filter((f) => keep.has(f.id));
+    }
+    return { fixes: fixes.map((f) => ({ id: f.id, text: clip(f.text, 700), why: clip(f.why, 120) })), cost };
+  }
+  if (task === 'plot') {
+    const outline = clip(body.outline, 120000);
+    const prompt = `${PREMISE}
+Below is the whole script, one line per row as [id] SPEAKER: text, with scene headings, choices (options and what follows each), date results and memory scenes.
+Find real plot holes and continuity errors only: a fact that contradicts an earlier fact in the SAME timeline (where someone lives, names, ages, relationships, what a character knows, objects, places, events), an event that refers to something that never happened, a character who is in two places at once, a choice or result branch that contradicts the lines after it. Do not report style, pacing, tone, taste or anything that the timeline premise, a flashback, a glitch, a dream, a memory flash or a deliberate mystery explains. Do not invent problems: if you are not sure, leave it out. An empty list is a good answer.
+Work in two steps. First write down, per timeline (the main one, then each man's), the concrete facts the script states about each character: where they live, ages, family, jobs, how they met, what they know, with the ids. Then compare the facts within each timeline and report only true contradictions, each quoting the exact lines by id.
+SCRIPT:
+${outline}
+Reply with JSON only: {"facts":["<timeline: fact [ids]>", "..."], "issues":[{"ids":["<id>","<id>"],"problem":"<one or two plain sentences>","suggestion":"<a concrete fix>"}]}`;
+    const { json, cost } = await ask(env, prompt);
+    return { issues: (json.issues || []).slice(0, 20).map((i) => ({ ids: (i.ids || []).slice(0, 6).map((x) => clip(x, 80)), problem: clip(i.problem, 400), suggestion: clip(i.suggestion, 400) })), cost };
+  }
+  if (task === 'verify') {
+    // a second, sceptical read of one flagged issue against the script itself
+    const outline = clip(body.outline, 120000);
+    const issue = { ids: (body.issue?.ids || []).slice(0, 6), problem: clip(body.issue?.problem, 400) };
+    const prompt = `${PREMISE}
+Someone flagged a possible plot hole in the script below. Check it sceptically against the script itself. It is real only if the quoted lines truly contradict each other within the same timeline and nothing in the script (the timeline premise, a flashback, a glitch, a memory flash, a later explanation, a deliberate mystery) accounts for it. Misread lines, matters of taste and things that differ between timelines are not real.
+FLAGGED: ${JSON.stringify(issue)}
+SCRIPT:
+${outline}
+First quote the exact lines involved, then reason step by step about whether they truly conflict, then decide.
+Reply with JSON only: {"quotes":["<line>", "<line>"], "reasoning":"<your reasoning>", "real": true or false, "why":"<one plain sentence for the writer>"}`;
+    const { json, cost } = await ask(env, prompt);
+    return { real: json.real === true, why: clip(json.why, 300), cost };
+  }
+  throw new Error('bad task');
 }
 
 const recipes = new Map();
@@ -393,7 +501,7 @@ async function line(body, env) {
     return { ...parseLine(j.content?.[0]?.text ?? ''), prompt: user };
   }
   const r = await runware(env, {
-    taskType: 'textInference', model: env.TEXT_MODEL || 'anthropic:claude@haiku-5.5',
+    taskType: 'textInference', model: env.TEXT_MODEL || 'anthropic:claude@haiku-4.5',
     // Runware's text API takes no system role: the instructions lead the user message
     messages: [{ role: 'user', content: `${system}\n\n${user}` }],
   });
@@ -407,7 +515,7 @@ export default {
     const { ok, headers } = cors(req.headers.get('Origin') || '', env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (url.pathname === '/health') {
-      return json({ ok: true, image: !!env.RUNWARE_API_KEY, text: env.ANTHROPIC_API_KEY ? `anthropic:${env.ANTHROPIC_MODEL || 'claude-haiku-5-5'}` : `runware:${env.TEXT_MODEL || 'anthropic:claude@haiku-5.5'}` }, 200, headers);
+      return json({ ok: true, image: !!env.RUNWARE_API_KEY, text: env.ANTHROPIC_API_KEY ? `anthropic:${env.ANTHROPIC_MODEL || 'claude-haiku-5-5'}` : `runware:${env.TEXT_MODEL || 'anthropic:claude@haiku-4.5'}` }, 200, headers);
     }
     if (req.method === 'GET' && url.pathname === '/overrides') {
       if (!env.STUDIO) return json({ lines: {}, media: {} }, 200, headers);

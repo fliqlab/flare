@@ -52,3 +52,38 @@ export function applyLines(lines: Line[], edits: Record<string, LineEdit>): numb
   }
   return n;
 }
+
+/** The whole script as plain text for the plot check: one row per line as "[id] SPEAKER: text", with scene
+ *  headings, choices, date results and memory scenes marked. Ids match collectLines. */
+export function scriptOutline(story: StoryLike, memories?: Record<string, AnyNode>): string {
+  const out: string[] = [];
+  for (const [ep, e] of Object.entries(story.episodes)) {
+    out.push(`\n=== EPISODE ${ep}: ${e.title}`);
+    const walk = (nodes: AnyNode[], base: string, pad: string) => nodes.forEach((n, i) => {
+      const id = `${base}/${i}`;
+      if (n.t === 'scene') out.push(`${pad}--- scene ${n.id} · ${n.loc}${n.time ? ` · ${n.time}` : ''}`);
+      else if (n.t === 'say') out.push(`${pad}[${id}] ${n.who}: ${n.text}`);
+      else if (n.t === 'nar') out.push(`${pad}[${id}] NARRATION: ${n.text}`);
+      else if (n.t === 'place') out.push(`${pad}[${id}] PLACE CARD: ${n.name}`);
+      else if (n.t === 'timeline') out.push(`${pad}(the timeline switches to ${n.guy}'s)`);
+      else if (n.t === 'date') out.push(`${pad}(the player styles the date ${n.id})`);
+      else if (n.t === 'choice') {
+        out.push(`${pad}CHOICE:`);
+        for (const o of n.options) {
+          out.push(`${pad}  [${id}/opt/${o.id}] option ${o.id}: ${o.text}`);
+          const r = n.replies?.[o.id];
+          if (r) walk(r, `${id}/r/${o.id}`, `${pad}    `);
+        }
+      } else if (n.t === 'result') {
+        for (const [k, b] of Object.entries(n.branches)) { out.push(`${pad}IF THE DATE GOES ${k}:`); walk(b as AnyNode[], `${id}/b/${k}`, `${pad}  `); }
+      } else if (n.t === 'memory') { out.push(`${pad}MEMORY FLASH:`); walk(n.nodes, `${id}/m`, `${pad}  `); }
+    });
+    walk(e.nodes, ep, '');
+  }
+  for (const [id, d] of Object.entries(story.dates)) out.push(`\n=== DATE ${id} (${d.guy ?? 'tutorial'}): brief: ${d.brief}`);
+  if (memories) for (const [id, m] of Object.entries(memories)) {
+    out.push(`\n=== MEMORY CARD ${id} (${m.guy}): ${m.title}`);
+    m.beats.forEach((b: AnyNode, bi: number) => b.lines.forEach((l: AnyNode, li: number) => out.push(`[mem:${id}/${bi}/${li}] ${l.who === 'NAR' ? 'NARRATION' : l.who}: ${l.text}`)));
+  }
+  return out.join('\n');
+}

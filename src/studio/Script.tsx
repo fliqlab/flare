@@ -11,7 +11,9 @@ import itemsV3 from '../../content/cgi/items.json';
 import avatarCodes from '../../content/cgi/avatar-codes.json';
 import { applyLines, collectLines } from '../content/lines';
 import { Editor } from './ImageEditor';
-import { api, imageFor, type Data, type Img, type Overrides, type ScriptDoc, type Variant } from './shared';
+import { mediaItems, Picker } from './Picker';
+import { Deploy } from './Deploy';
+import { api, imageFor, type Data, type Draft, type Img, type Overrides, type ScriptDoc, type Variant } from './shared';
 
 type N = Record<string, any>;
 interface ItemLite { id: string; name: string; guy: string | null; rarity: string; class: string | null; memory: string | null }
@@ -36,9 +38,20 @@ export function scriptHash(doc: ScriptDoc) {
 const builtHash = { cgi: '', photo: '' } as Record<Variant, string>;
 const hashOfBuilt = (v: Variant) => (builtHash[v] ||= scriptHash(builtDoc(v)));
 
+/** The old "cinematic comes later" placeholder cards are retired: the game keeps this visual novel style. */
+let droppedPlaceholders = 0;
+function dropPlaceholders(doc: ScriptDoc): ScriptDoc {
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) { for (let i = v.length - 1; i >= 0; i--) { const n = v[i] as N; if (n && n.t === 'placeholder') { v.splice(i, 1); droppedPlaceholders++; } else walk(n); } }
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  walk(doc.story.episodes);
+  return doc;
+}
 /** Where editing starts: the live script, or the built one with any older single-line edits folded in. */
-function startDoc(variant: Variant, ov: Overrides): ScriptDoc {
-  if (ov.script) return structuredClone({ story: ov.script.story, memories: ov.script.memories });
+function startDoc(variant: Variant, ov: Overrides, draft: Draft | null): ScriptDoc {
+  const from = draft ?? ov.script;
+  if (from) return dropPlaceholders(structuredClone({ story: from.story, memories: from.memories }));
   const doc = builtDoc(variant);
   applyLines(collectLines(doc.story as never, doc.memories as never), ov.lines);
   return doc;
@@ -49,6 +62,10 @@ interface Ctx {
   touch: () => void;
   look: (code: string) => { name: string; url: string | null; avatar: boolean };
   openImage: (name: string, desc: string) => void;
+  /** Pick a picture from the library (every image the game has), or make a new one. */
+  pickImage: (title: string, onPick: (code: string) => void, newPrefix?: string) => void;
+  /** The guy of the episode on screen, the default for new chemistry. */
+  guy: string | null;
   newCode: (prefix: string) => string;
   speakers: string[];
   play: 'all' | 'first' | 'later';
@@ -110,7 +127,7 @@ function Insert({ arr, at, scene, lastWho }: { arr: N[]; at: number; scene: stri
         <span className="sf-add">
           <button onClick={() => add({ t: 'nar', text: '' })}>Narration</button>
           <button onClick={() => add({ t: 'say', who: lastWho || 'ALICIA', tone: '', text: '' })}>Dialogue</button>
-          <button onClick={() => add({ t: 'img', code: ctx.newCode(scene), text: '' })}>Image</button>
+          <button onClick={() => { setOpen(false); ctx.pickImage('Add an image here', (code) => add({ t: 'img', code, text: '' }), scene); }}>Image</button>
           <button onClick={() => add({ t: 'place', code: null, name: '' })}>Place card</button>
           <button className="x" onClick={() => setOpen(false)}>Cancel</button>
         </span>
@@ -119,7 +136,7 @@ function Insert({ arr, at, scene, lastWho }: { arr: N[]; at: number; scene: stri
   );
 }
 
-function ImageCard({ code, desc, onRemove, arr, i, ghost, onBefore }: { code: string; desc?: N; onRemove?: boolean; arr?: N[]; i?: number; ghost?: boolean; onBefore?: () => void }) {
+function ImageCard({ code, desc, onRemove, arr, i, ghost, onBefore, ghostLabel, onSwap }: { code: string; desc?: N; onRemove?: boolean; arr?: N[]; i?: number; ghost?: boolean; onBefore?: () => void; ghostLabel?: string; onSwap?: (code: string) => void }) {
   const ctx = useContext(C);
   const { name, url, avatar } = ctx.look(code);
   const text = desc ? (desc.img ?? desc.text ?? '') : '';
@@ -131,7 +148,8 @@ function ImageCard({ code, desc, onRemove, arr, i, ghost, onBefore }: { code: st
       <div className="sf-cardbar">
         <code>{code}</code>
         {avatar && <i className="sf-pill dim" title="One image per avatar look">per avatar</i>}
-        {ghost && <i className="sf-pill dim">still showing</i>}
+        {ghost && <i className="sf-pill dim">{ghostLabel ?? 'still showing'}</i>}
+        {onSwap && <button className="sf-swap" title={ghost ? 'Use a different image here' : 'Swap in another image'} onClick={() => ctx.pickImage(ghost ? 'Use a different image here' : 'Swap in another image', onSwap)}>{ghost ? '+ own image' : '⇄'}</button>}
         {!ghost && arr && i != null && onRemove && <Moves arr={arr} i={i} label="image" onBefore={onBefore} />}
       </div>
       {desc && <T obj={desc} k={desc.img !== undefined ? 'img' : 'text'} className="desc" placeholder="What the image shows" />}
@@ -140,9 +158,15 @@ function ImageCard({ code, desc, onRemove, arr, i, ghost, onBefore }: { code: st
 }
 
 // ---------------------------------------------------------------- story flow
+/** The picture a branch opens with, if it has its own (the game shows the default branch's otherwise). */
+const leadImg = (nodes: N[] | undefined): string | null => {
+  for (const n of nodes ?? []) { if (n.t === 'img' || (n.t === 'place' && n.code)) return n.code; if (['say', 'nar', 'choice', 'date'].includes(n.t)) return null; }
+  return null;
+};
+
 type Seg = { kind: 'scene'; i: number } | { kind: 'shot'; img: number | null; start: number; items: number[]; inherited: string | null };
 
-function Flow({ nodes, inherited, scene }: { nodes: N[]; inherited: string | null; scene: string }) {
+function Flow({ nodes, inherited, scene, branchLabel }: { nodes: N[]; inherited: string | null; scene: string; branchLabel?: string }) {
   const ctx = useContext(C);
   const segs: Seg[] = [];
   let cur: Seg & { kind: 'shot' } = { kind: 'shot', img: null, start: 0, items: [], inherited };
@@ -150,10 +174,12 @@ function Flow({ nodes, inherited, scene }: { nodes: N[]; inherited: string | nul
   let sc = scene;
   const scenes: string[] = [];
   nodes.forEach((n, i) => {
-    if (n.t === 'scene' || n.t === 'img') {
+    // a place card shows its own (establishing) picture, like an image does
+    const pic = n.t === 'img' || (n.t === 'place' && n.code);
+    if (n.t === 'scene' || pic) {
       if (cur.items.length || cur.img != null) segs.push(cur);
       if (n.t === 'scene') { segs.push({ kind: 'scene', i }); sc = n.id; cur = { kind: 'shot', img: null, start: i + 1, items: [], inherited: last }; }
-      else { cur = { kind: 'shot', img: i, start: i + 1, items: [], inherited: last }; last = n.code; }
+      else { cur = { kind: 'shot', img: i, start: i + 1, items: n.t === 'place' ? [i] : [], inherited: last }; last = n.code; }
     } else cur.items.push(i);
     scenes[i] = sc;
   });
@@ -171,8 +197,12 @@ function Flow({ nodes, inherited, scene }: { nodes: N[]; inherited: string | nul
         return (
           <div className="sf-shot" key={s.img != null ? kid(nodes[s.img]) : `x${s.items.length ? kid(nodes[s.items[0]]) : s.start}`}>
             <div className="sf-left">
-              {s.img != null ? <ImageCard code={nodes[s.img].code} desc={nodes[s.img]} arr={nodes} i={s.img} onRemove />
-                : s.inherited ? <ImageCard code={s.inherited} ghost /> : <div className="sf-card ghost"><span className="sf-none">No image</span></div>}
+              {s.img != null ? <ImageCard code={nodes[s.img].code} desc={nodes[s.img].t === 'img' ? nodes[s.img] : undefined} arr={nodes} i={s.img} onRemove={nodes[s.img].t === 'img'}
+                  onSwap={(c) => { nodes[s.img!].code = c; ctx.touch(); }} />
+                : s.inherited ? <ImageCard code={s.inherited} ghost ghostLabel={s.start === 0 ? branchLabel : undefined}
+                  onSwap={s.start === 0 && branchLabel ? (c) => { nodes.splice(0, 0, { t: 'img', code: c, text: '' }); ctx.touch(); } : undefined} />
+                  : <div className="sf-card ghost"><span className="sf-none">No image</span></div>}
+              {s.img != null && nodes[s.img].t === 'place' && <p className="st-fine sf-placenote">Place card picture</p>}
             </div>
             <div className="sf-right">
               <Insert arr={nodes} at={s.start} scene={sceneAt(s.start - 1)} lastWho={whoBefore(s.start)} />
@@ -229,7 +259,9 @@ function Choice({ node, inherited, scene }: { node: N; inherited: string | null;
   const [tab, setTab] = useState<string>(node.options[0]?.id);
   const o = node.options.find((x: N) => x.id === tab) ?? node.options[0];
   const reply: N[] | undefined = node.replies?.[o.id];
-  const fx = (o.effects ?? []).map((e: N) => (e.t === 'chem' ? `${e.guy} ${e.n > 0 ? '+' : ''}${e.n}` : `${e.key} ${e.n > 0 ? '+' : ''}${e.n}`)).join(', ');
+  const first = node.options[0]?.id;
+  // every option shows the same picture as option A, unless it has its own
+  const lead = o.id !== first && !leadImg(reply) ? leadImg(node.replies?.[first]) : null;
   return (
     <div className="sf-block choice">
       <div className="sf-bhead">
@@ -239,13 +271,39 @@ function Choice({ node, inherited, scene }: { node: N; inherited: string | null;
       <div className="sf-tabs">
         {node.options.map((x: N) => <button key={x.id} className={`${x.id === o.id ? 'on' : ''} ${hit(ctx.q, x.text) ? 'hit' : ''}`} onClick={() => setTab(x.id)}><b>{x.id}</b> {x.text.slice(0, 42)}{x.text.length > 42 ? '…' : ''}</button>)}
       </div>
-      <div className="sf-row opt"><span className="sf-lab">Option {o.id}</span><T obj={o} k="text" /><span className="st-fine">{fx}</span></div>
+      <div className="sf-row opt"><span className="sf-lab">Option {o.id}</span><T obj={o} k="text" /></div>
+      <Chem o={o} />
       <div className="sf-branch">
         <div className="sf-bsub">What happens after {o.id}</div>
-        {reply ? <Flow nodes={reply} inherited={inherited} scene={scene} /> : (
+        {reply ? <Flow nodes={reply} inherited={lead ?? inherited} scene={scene} branchLabel={lead ? `same as option ${first}` : 'still showing'} /> : (
           <button className="st-btn ghost small" onClick={() => { node.replies ??= {}; node.replies[o.id] = [{ t: 'nar', text: '' }]; ctx.setFocus(node.replies[o.id][0]); ctx.touch(); }}>Add a reply to {o.id}</button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** How much chemistry an option adds or takes away, per guy (negative lowers it). */
+function Chem({ o }: { o: N }) {
+  const ctx = useContext(C);
+  o.effects ??= [];
+  const chem = o.effects.filter((e: N) => e.t === 'chem');
+  const others = o.effects.filter((e: N) => e.t !== 'chem');
+  return (
+    <div className="sf-chem">
+      <span className="sf-lab">Chemistry</span>
+      {chem.map((e: N, k: number) => (
+        <span key={k} className={`sf-chemfx ${e.n < 0 ? 'neg' : ''}`}>
+          <select value={e.guy} onChange={(x) => { e.guy = x.target.value; ctx.touch(); }}>{['DANIEL', 'THEO', 'KAI'].map((g) => <option key={g}>{g}</option>)}</select>
+          <button title="Less" onClick={() => { e.n -= 1; ctx.touch(); }}>−</button>
+          <input type="number" value={e.n} onChange={(x) => { e.n = Math.max(-50, Math.min(50, Math.round(Number(x.target.value) || 0))); ctx.touch(); }} />
+          <button title="More" onClick={() => { e.n += 1; ctx.touch(); }}>+</button>
+          <button className="del" title="Remove" onClick={() => { o.effects.splice(o.effects.indexOf(e), 1); ctx.touch(); }}>✕</button>
+        </span>
+      ))}
+      {others.map((e: N, k: number) => <span key={`o${k}`} className="st-fine">{e.key} {e.n > 0 ? '+' : ''}{e.n}</span>)}
+      <button className="st-btn ghost small" onClick={() => { o.effects.push({ t: 'chem', guy: ctx.guy ?? 'DANIEL', n: 5 }); ctx.touch(); }}>+ chemistry</button>
+      {!chem.length && <span className="st-fine">none</span>}
     </div>
   );
 }
@@ -254,11 +312,13 @@ function Branches({ title, branches, inherited, scene, labels }: { title: string
   const keys = Object.keys(branches);
   const [tab, setTab] = useState(keys[0]);
   const k = keys.includes(tab) ? tab : keys[0];
+  const first = ['HIGH', 'PASS', 'FAIL', 'ANY'].find((x) => branches[x]) ?? keys[0];
+  const lead = k !== first && !leadImg(branches[k]) ? leadImg(branches[first]) : null;
   return (
     <div className="sf-block result">
       <div className="sf-bhead">{title}</div>
       <div className="sf-tabs">{keys.map((x) => <button key={x} className={x === k ? 'on' : ''} onClick={() => setTab(x)}>{labels[x] ?? x}</button>)}</div>
-      <div className="sf-branch"><Flow nodes={branches[k]} inherited={inherited} scene={scene} /></div>
+      <div className="sf-branch"><Flow key={k} nodes={branches[k]} inherited={lead ?? inherited} scene={scene} branchLabel={lead ? `same as ${labels[first] ?? first}` : 'still showing'} /></div>
     </div>
   );
 }
@@ -336,15 +396,19 @@ function TipText({ d, k }: { d: N; k: number }) {
 }
 
 // ---------------------------------------------------------------- the page
-export function Script({ data, variant, ov, reload }: { data: Data; variant: Variant; ov: Overrides; reload: () => void }) {
-  const [doc, setDoc] = useState<ScriptDoc>(() => startDoc(variant, ov));
+export function Script({ data, variant, ov, draft, reload }: { data: Data; variant: Variant; ov: Overrides; draft: Draft | null; reload: () => void }) {
+  const [doc, setDoc] = useState<ScriptDoc>(() => startDoc(variant, ov, draft));
   const [, setVer] = useState(0);
   const [status, setStatus] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
   const [err, setErr] = useState('');
-  const rev = useRef(ov.script?.rev ?? 0);
+  // the draft's revision (edits autosave to the draft) and the revision live in the game
+  const rev = useRef(draft?.rev ?? ov.script?.rev ?? 0);
+  const [liveRev, setLiveRev] = useState(ov.script?.rev ?? 0);
+  const [picking, setPicking] = useState<{ title: string; onPick: (code: string) => void; newPrefix?: string } | null>(null);
   const built = hashOfBuilt(variant);
   // the live script already matches the repo (it was baked): edits from here start from the repo's script
-  const base = useRef(!ov.script || scriptHash(ov.script) === built ? built : ov.script.base);
+  const startedFrom = draft ?? ov.script;
+  const base = useRef(!startedFrom || scriptHash(startedFrom) === built ? built : startedFrom.base);
   const timer = useRef<number | undefined>(undefined);
   const busy = useRef(false);
   const again = useRef(false);
@@ -356,7 +420,7 @@ export function Script({ data, variant, ov, reload }: { data: Data; variant: Var
   const [focus, setFocus] = useState<N | null>(null);
   const [editing, setEditing] = useState<{ name: string; desc: string } | null>(null);
 
-  const save = async () => {
+  const save = async (): Promise<void> => {
     if (busy.current) { again.current = true; return; }
     busy.current = true; setStatus('saving');
     try {
@@ -364,9 +428,13 @@ export function Script({ data, variant, ov, reload }: { data: Data; variant: Var
       rev.current = r.rev; setStatus(again.current ? 'dirty' : 'saved'); setErr('');
     } catch (e) { setStatus('error'); setErr(String((e as Error).message)); again.current = false; }
     busy.current = false;
-    if (again.current) { again.current = false; save(); }
+    if (again.current) { again.current = false; await save(); }
   };
+  /** Save anything pending now (Deploy waits for it). */
+  const flush = async () => { clearTimeout(timer.current); while (busy.current) await new Promise((r) => setTimeout(r, 150)); if (status !== 'saved' || again.current) await save(); };
   const touch = () => { setVer((v) => v + 1); setStatus('dirty'); clearTimeout(timer.current); timer.current = window.setTimeout(save, 1000); };
+  // a script that still had placeholder cards saves once without them
+  useEffect(() => { if (droppedPlaceholders) { droppedPlaceholders = 0; touch(); } }, []);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (status === 'dirty' || status === 'saving') e.preventDefault(); };
     addEventListener('beforeunload', warn);
@@ -395,13 +463,15 @@ export function Script({ data, variant, ov, reload }: { data: Data; variant: Var
       return { name, url: imageFor(data, ov, variant, name), avatar: av };
     },
     openImage: (name, desc) => setEditing({ name, desc }),
+    pickImage: (title, onPick, newPrefix) => setPicking({ title, onPick, newPrefix }),
+    guy: (() => { const e = doc.story.episodes[sel]; const t = e?.nodes?.find((n: N) => n.t === 'timeline'); return t?.guy ?? ({ D01: 'DANIEL', T01: 'THEO', K01: 'KAI' } as Record<string, string>)[sel] ?? null; })(),
     newCode: (prefix) => { const u = used(); let k = 1; while (u.has(`${prefix}.${k}`)) k++; return `${prefix}.${k}`; },
   };
 
   const discard = async () => {
     if (!confirm('Discard every live script edit and go back to the script in the repo? Images are kept.')) return;
     clearTimeout(timer.current);
-    try { await api('/studio/script', { variant, story: null, rev: rev.current }); rev.current = 0; base.current = built; setDoc(builtDoc(variant)); setStatus('saved'); reload(); }
+    try { await api('/studio/script', { variant, story: null, rev: rev.current }); rev.current = 0; setLiveRev(0); base.current = built; setDoc(builtDoc(variant)); setStatus('saved'); reload(); }
     catch (e) { setErr(String((e as Error).message)); setStatus('error'); }
   };
 
@@ -414,8 +484,16 @@ export function Script({ data, variant, ov, reload }: { data: Data; variant: Var
     ...Object.entries(doc.memories).map(([id, m]) => ({ key: `mem:${id}`, label: `${id} · ${(m as N).title}`, n: count(m), pills: <MemPills m={m as N} item={items.get(id)} /> })),
   ];
   const ep = doc.story.episodes[sel];
-  const changed = !!ov.script || status !== 'saved' || rev.current > 0;
-  const repoMoved = ov.script && base.current !== built;
+  const pending = rev.current !== liveRev;
+  const repoMoved = startedFrom && base.current !== built;
+  // where each image is used, for the library
+  const usedIn = useMemo(() => {
+    const m = new Map<string, string[]>();
+    const add = (c: string, where: string) => { if (c) m.set(c, [...(m.get(c) ?? []), where]); };
+    for (const [ep, e] of Object.entries(doc.story.episodes)) { const walk = (v: unknown) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { const n = v as N; if ((n.t === 'img' || n.t === 'place') && n.code) add(n.code, ep); Object.values(n).forEach(walk); } }; walk((e as N).nodes); }
+    for (const [id, mm] of Object.entries(doc.memories)) (mm as N).beats.forEach((b: N, i: number) => add(b.code ?? `MEM.${id}.${i + 1}`, `memory ${id}`));
+    return m;
+  }, [doc, status]);
   const img: Img | undefined = editing ? data.variants[variant][editing.name] : undefined;
   // a new image starts from the house style: the first line of an existing prompt
   const prefix = useMemo(() => { const p = Object.values(data.variants[variant]).find((x) => x.prompt?.includes('Scene:'))?.prompt; return p ? `${p.split('\n')[0]}\n` : ''; }, [data, variant]);
@@ -438,20 +516,30 @@ export function Script({ data, variant, ov, reload }: { data: Data; variant: Var
         </aside>
         <div className="st-lines">
           <div className="sf-bar">
-            <span className={`sf-status s-${status}`}>{status === 'saved' ? (changed ? 'All changes saved · live in the game' : 'The script as built · edits save by themselves') : status === 'dirty' ? 'Unsaved changes…' : status === 'saving' ? 'Saving…' : `Not saved: ${err}`}</span>
+            <span className={`sf-status s-${status}`}>{status === 'saved' ? (pending ? 'Draft saved · not in the game yet: Deploy puts it live' : liveRev ? 'Saved · the game plays this script' : 'The script as built · edits save by themselves as a draft') : status === 'dirty' ? 'Unsaved changes…' : status === 'saving' ? 'Saving…' : `Not saved: ${err}`}</span>
             {status === 'error' && <button className="st-btn small" onClick={() => location.reload()}>Reload</button>}
             <span className="st-spacer" />
             <label className="st-fine">Play-through <select value={play} onChange={(e) => setPlay(e.target.value as Ctx['play'])}><option value="all">both</option><option value="first">first time</option><option value="later">replay</option></select></label>
             {variant === 'cgi' && <label className="st-fine">Images for <select value={avatar} onChange={(e) => setAvatar(e.target.value)}>{AVATARS.map((a) => <option key={a}>{a}</option>)}</select></label>}
-            {ov.script && <button className="st-btn ghost small" onClick={discard}>Discard live script edits</button>}
+            {(ov.script || rev.current > 0) && <button className="st-btn ghost small" onClick={discard}>Discard all script edits</button>}
           </div>
-          {repoMoved && <p className="sf-warn">The repo's script has changed since these live edits began. The game plays the live script, so repo changes to the script don't show until you bake these edits (or discard them).</p>}
+          {repoMoved && <p className="sf-warn">The repo's script has changed since these studio edits began. The game plays the deployed script, so repo changes to the script don't show until you bake these edits (or discard them).</p>}
           <datalist id="sf-speakers">{speakers.map((s) => <option key={s} value={s} />)}</datalist>
           {ep && <><h2 className="sf-title">{sel} · {ep.title}</h2><Flow nodes={ep.nodes} inherited={null} scene={sel} /></>}
           {sel.startsWith('date:') && doc.story.dates[sel.slice(5)] && <DateView id={sel.slice(5)} d={doc.story.dates[sel.slice(5)]} />}
           {sel.startsWith('mem:') && doc.memories[sel.slice(4)] && <MemoryView key={sel} id={sel.slice(4)} m={doc.memories[sel.slice(4)]} item={items.get(sel.slice(4))} />}
         </div>
       </div>
+      {picking && (
+        <Picker title={picking.title} items={mediaItems(data, ov, variant, avatar, usedIn)} onClose={() => setPicking(null)}
+          onPick={(code) => { picking.onPick(code); setPicking(null); }}
+          onNew={picking.newPrefix ? () => { const code = ctx.newCode(picking.newPrefix!); picking.onPick(code); setPicking(null); } : undefined}
+          newLabel="New image (make it after)" />
+      )}
+      <Deploy variant={variant} doc={doc} pending={pending || status !== 'saved'} flush={flush} rev={() => rev.current}
+        onFixed={() => { setVer((v) => v + 1); setStatus('dirty'); clearTimeout(timer.current); timer.current = window.setTimeout(save, 300); }}
+        onLive={(r) => { setLiveRev(r); reload(); }}
+        goTo={(id, text) => { const g = id.startsWith('mem:') ? `mem:${id.slice(4).split('/')[0]}` : id.startsWith('date:') ? id.split('/')[0] : id.split('/')[0]; setSel(g); setQ(text.slice(0, 40)); }} />
       {editing && (
         <div className="sf-modal" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null); }}>
           <div className="sf-modal-in">

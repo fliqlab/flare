@@ -3,7 +3,7 @@
 // show in the game at once; the "Bake studio changes" workflow (scripts/bake-studio.mjs) writes them into the
 // repo for good.
 import { useEffect, useMemo, useState } from 'react';
-import { abs, api, PROXY, PW_KEY, workerImg, type Data, type Overrides, type Variant } from './shared';
+import { abs, api, PROXY, PW_KEY, workerImg, type Data, type Draft, type Overrides, type Variant } from './shared';
 import { Editor } from './ImageEditor';
 import { Script } from './Script';
 
@@ -28,7 +28,7 @@ function Gate({ onOk }: { onOk: () => void }) {
       api('/studio/check', {}).then(onOk, (x) => { setErr(String(x.message)); localStorage.removeItem(PW_KEY); });
     }}>
       <h1>Flare Studio</h1>
-      <p>Re-roll images and edit the script. Changes show in the game straight away.</p>
+      <p>Re-roll images and edit the script. Images show in the game straight away; script edits save as a draft until you deploy them.</p>
       <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Studio password" autoFocus />
       <button className="st-btn primary" type="submit">Enter</button>
       {err && <p className="st-err">{err}</p>}
@@ -43,7 +43,12 @@ function Main() {
   const [ov, setOv] = useState<Overrides>({ lines: {}, media: {} });
   const [loadErr, setLoadErr] = useState('');
   const [ready, setReady] = useState('');
-  const reload = (v = variant) => fetch(`${PROXY}/overrides?variant=${v}&t=${Date.now()}`).then((r) => r.json()).then((j) => { setOv({ lines: {}, media: {}, ...j }); setReady(v); }).catch((e) => setLoadErr(`could not reach the live worker (${e})`));
+  const [draft, setDraft] = useState<Draft | null>(null);
+  // the overrides the game reads (live images, the deployed script) and the script draft, saved but not live
+  const reload = (v = variant) => Promise.all([
+    fetch(`${PROXY}/overrides?variant=${v}&t=${Date.now()}`).then((r) => r.json()),
+    api<{ draft: Draft | null }>('/studio/draft', { variant: v }).catch(() => ({ draft: null })),
+  ]).then(([j, d]) => { setOv({ lines: {}, media: {}, ...j }); setDraft(d.draft); setReady(v); }).catch((e) => setLoadErr(`could not reach the live worker (${e})`));
   useEffect(() => { fetch(abs('data.json')).then((r) => r.json()).then(setData).catch((e) => setLoadErr(String(e))); }, []);
   useEffect(() => { setReady(''); reload(variant); }, [variant]);
   return (
@@ -64,7 +69,7 @@ function Main() {
       </header>
       {loadErr && <p className="st-err">Could not load studio data: {loadErr}</p>}
       {tab === 'images' && data && ready === variant && <Images data={data} variant={variant} ov={ov} reload={reload} />}
-      {tab === 'script' && data && ready === variant && <Script key={variant} data={data} variant={variant} ov={ov} reload={reload} />}
+      {tab === 'script' && data && ready === variant && <Script key={variant} data={data} variant={variant} ov={ov} draft={draft} reload={reload} />}
       {tab === 'script' && (!data || ready !== variant) && <div className="st-center st-fine">Loading the script…</div>}
     </div>
   );

@@ -175,3 +175,50 @@ select.sf-who { text-align: left; background: rgba(0,0,0,.35); }
   .sf-insert, .sf-chip { margin-left: 88px; }
   .sf-block { margin-left: 0; }
 }
+
+/* ---- image picker */
+.sf-modal-in.pk { padding: 14px 16px; }
+.pk-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 30px 10px 0; }
+.pk-head h3 { margin: 0; font-size: 16px; }
+.pk-head input { flex: 1; min-width: 200px; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; color: var(--text); }
+.pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 70vh; overflow: auto; }
+.pk-item { position: relative; display: grid; gap: 3px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.03); color: var(--text); cursor: pointer; overflow: hidden; text-align: left; }
+.pk-item:hover { border-color: var(--aurora); }
+.pk-item img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #111; display: block; }
+.pk-none { display: grid; place-items: center; aspect-ratio: 9 / 16; font-size: 10px; color: var(--dim); }
+.pk-label { font-size: 10px; padding: 0 5px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-badge { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 9px; padding: 1px 5px; border-radius: 999px; background: rgba(0,0,0,.7); color: var(--aurora); }
+.st-addref { display: flex; align-items: center; gap: 8px; }
+.sf-swap { margin-left: auto; border: 1px solid var(--line); background: none; color: var(--dim); border-radius: 999px; padding: 1px 8px; cursor: pointer; font-size: 11px; }
+.sf-swap:hover { color: var(--aurora); border-color: var(--aurora); }
+.sf-placenote { margin: 2px 0 0; }
+/* ---- chemistry per option */
+.sf-chem { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px 128px; }
+.sf-chem .sf-lab { min-width: 0; }
+.sf-chemfx { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border: 1px solid rgba(125,255,196,.4); border-radius: 999px; }
+.sf-chemfx.neg { border-color: rgba(255,120,140,.55); }
+.sf-chemfx select, .sf-chemfx input { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 5px; color: var(--text); padding: 1px 4px; }
+.sf-chemfx input { width: 48px; text-align: center; }
+.sf-chemfx button { background: none; border: none; color: var(--dim); cursor: pointer; padding: 0 3px; font-size: 13px; }
+.sf-chemfx button.del:hover { color: var(--danger); }
+/* ---- deploy (pinned bottom right of the script page) */
+.sf-deploy { position: fixed; right: 22px; bottom: 22px; z-index: 40; padding: 12px 26px; border-radius: 999px; border: none; font-weight: 800; font-size: 15px; letter-spacing: .03em; cursor: pointer; color: #0b0a12; background: linear-gradient(90deg, #7dffc4, #a77bff); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.sf-deploy:not(.pending) { background: rgba(255,255,255,.12); color: var(--text); }
+.sf-deploy:disabled { opacity: .7; cursor: wait; }
+.sf-deploy .dot { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #0b0a12; vertical-align: middle; animation: pulseDot 1.6s ease-in-out infinite; }
+@keyframes pulseDot { 50% { opacity: .3; } }
+.sf-dpanel { position: fixed; right: 22px; bottom: 80px; z-index: 40; width: min(560px, calc(100vw - 44px)); max-height: 72vh; overflow: auto; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.sf-dhead { display: flex; align-items: center; gap: 8px; }
+.sf-dhead .sf-close { position: static; }
+.sf-dpanel h4 { margin: 14px 0 6px; font-size: 13px; }
+.sf-dstep { display: flex; align-items: center; gap: 8px; }
+.sf-dstep .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--aurora); border-right-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sf-fix, .sf-issue { padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.sf-fix p, .sf-issue p { margin: 4px 0; }
+.sf-fix del { color: #ff9db4; } .sf-fix ins { color: var(--aurora); text-decoration: none; }
+.sf-fix.undone { opacity: .5; }
+.sf-issue { border-color: rgba(242,196,109,.5); }
+.sf-issue.ok { opacity: .55; border-color: var(--line); }
+.sf-quote { color: var(--dim); font-style: italic; }
+.sf-dfoot { margin-top: 12px; }

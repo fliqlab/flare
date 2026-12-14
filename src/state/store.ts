@@ -161,11 +161,19 @@ export const useGame = create<State>((set, get) => {
     setTimeout(() => set((st) => ({ toasts: st.toasts.filter((t) => t.id !== id) })), 2600);
   };
 
+  /** The picture a branch opens with (before anyone speaks), if it has its own. */
+  const leadImg = (nodes: Node[]): string | null => {
+    for (const n of nodes) { if (n.t === 'img' || (n.t === 'place' && n.code)) return n.code; if (n.t === 'say' || n.t === 'nar' || n.t === 'choice' || n.t === 'date') return null; }
+    return null;
+  };
+  /** Every branch shows the same picture unless it sets its own: a branch with none gets the default branch's. */
+  const branchImg = (chosen: Node[], fallback: Node[] | undefined) => (leadImg(chosen) ? null : fallback ? leadImg(fallback) : null);
+
   const addChem = (g: Guy, n: number, silent = false) => {
     if (!n) return;
     const before = get().save.chem[g];
     patch((s) => ({ ...s, chem: { ...s.chem, [g]: Math.max(0, s.chem[g] + n) } }));
-    if (!silent) { toast(`${GUY_INFO[g].short} ♥ +${n}`, 'chem', GUY_INFO[g].accent); audio.sfx('chem'); }
+    if (!silent) { toast(`${GUY_INFO[g].short} ♥ ${n > 0 ? '+' : '−'}${Math.abs(n)}`, 'chem', GUY_INFO[g].accent); if (n > 0) audio.sfx('chem'); }
     const after = before + n;
     if (Math.floor(after / 50) > Math.floor(before / 50) && after >= 50) setTimeout(() => get().say('chemMilestone'), 900);
   };
@@ -248,7 +256,8 @@ export const useGame = create<State>((set, get) => {
           if (swap) swap.then((url) => { if (get().save.run?.img === node.code) patchRun((r) => ({ ...r, img: url })); }).catch(() => {});
           break;
         }
-        case 'placeholder': if (skipping) { patchRun((r) => ({ ...r, img: node.code })); break; } patchRun((r) => ({ ...r, img: node.code, line: node })); return;
+        // old "cinematic comes later" cards: only their picture shows now, never the note
+        case 'placeholder': patchRun((r) => ({ ...r, img: node.code })); break;
         case 'nar': case 'say': {
           if (node.cond) {
             const first = GUYS.every((g) => !s.episodes[firstEpisodeOf[g]]?.done);
@@ -317,7 +326,11 @@ export const useGame = create<State>((set, get) => {
           const r = get().save.run!;
           const res = r.date?.score?.result ?? 'ANY';
           const branch = node.branches[res as ResultKey] ?? node.branches.ANY ?? [];
-          patchRun((x) => ({ ...x, lastDate: x.lastDate ? { ...x.lastDate, result: node } : null, img: x.date?.liveUrl && res !== 'FAIL' ? x.date.liveUrl : x.img, queue: [...branch, ...x.queue] }));
+          const first = (['HIGH', 'PASS', 'FAIL', 'ANY'] as const).map((k) => node.branches[k]).find(Boolean);
+          const own = branch === first ? null : branchImg(branch, first);
+          patchRun((x) => ({ ...x, lastDate: x.lastDate ? { ...x.lastDate, result: node } : null, img: own ?? (x.date?.liveUrl ? x.date.liveUrl : x.img), queue: [...branch, ...x.queue] }));
+          // the picture carried over from the default branch is a date scene too: dress it when it can be
+          if (own) { const sw = liveSwapFor(own); if (sw) sw.then((url) => { if (get().save.run?.img === own) patchRun((r) => ({ ...r, img: url })); }).catch(() => {}); }
           break;
         }
         case 'replayDate': {
@@ -422,7 +435,8 @@ export const useGame = create<State>((set, get) => {
         else patch((s) => ({ ...s, flags: { ...s.flags, [e.key]: (s.flags[e.key] ?? 0) + e.n } }));
       }
       const replies = node.replies?.[optionId] ?? [];
-      patchRun((r) => ({ ...r, choice: null, queue: [...replies, ...r.queue] }));
+      const img = optionId === node.options[0]?.id ? null : branchImg(replies, node.replies?.[node.options[0]?.id]);
+      patchRun((r) => ({ ...r, choice: null, img: img ?? r.img, queue: [...replies, ...r.queue] }));
       audio.sfx('tap');
       advance();
     },

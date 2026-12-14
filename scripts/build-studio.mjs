@@ -17,6 +17,7 @@ const exists = (f) => access(f).then(() => true, () => false);
 const recipes = JSON.parse(await readFile('art/cgi/v3/recipes.json', 'utf8'));
 // the Nano Banana 2 rebuild (art/cgi/v4, scripts/gen-nb.mjs) replaces the v3 recipes it covers
 const v4 = JSON.parse(await readFile('art/cgi/v4/prompts.json', 'utf8'));
+const v4picks = JSON.parse(await readFile('art/cgi/v4/picks.json', 'utf8'));
 for (const [name, r] of Object.entries(v4)) recipes[name] = { prompt: r.prompt, refs: r.refs, size: /^MEM\.[HM]C\d+$/.test(name) ? [1024, 1024] : [768, 1376], model: 'nano' };
 const photoManifest = JSON.parse(await readFile('content/media-manifest.json', 'utf8'));
 const cgiMedia = (await readdir('variants/cgi/media')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
@@ -50,7 +51,9 @@ for (const name of new Set([...cgiMedia, ...Object.keys(recipes)])) {
   const r = recipes[name];
   const media = cgiMedia.includes(name);
   // intermediates (plates, outfit refs...) are not game media: they are shown from refs/
-  const view = media ? `../cgi/media/${name}.webp` : `refs/${refs[refKey(`art/cgi/v3/${name}.jpg`)]}`;
+  // the v4 renders that are not game media (the plates) are shown from their picked take
+  const v4file = `art/cgi/v4/${name}.${v4picks[name] ?? 1}.jpg`;
+  const view = media ? `../cgi/media/${name}.webp` : `refs/${refs[refKey(v4[name] && existsSync(v4file) ? v4file : `art/cgi/v3/${name}.jpg`)]}`;
   cgi[name] = { group: group(name), view, media, ...(r ? { prompt: r.prompt, refs: r.refs.map(refKey), size: r.size, model: r.model } : {}) };
 }
 const photoPrompt = Object.fromEntries(photoManifest.shots.map((s) => [s.code, s.prompt]));
@@ -58,5 +61,20 @@ const photo = {};
 for (const name of photoMedia) photo[name] = { group: group(name), view: `../media/${name}.webp`, media: true, ...(photoPrompt[name] ? { prompt: `${photoManifest.style}\n${photoPrompt[name]}` } : {}) };
 
 await cp(REFS, `${OUT}/refs`, { recursive: true });
+
+// small thumbnails for the studio's image picker (the script's image library and the reference list)
+await mkdir(`${OUT}/thumbs/cgi`, { recursive: true });
+await mkdir(`${OUT}/thumbs/photo`, { recursive: true });
+await mkdir(`${OUT}/thumbs/refs`, { recursive: true });
+const jobs = [
+  ...cgiMedia.map((n) => [`variants/cgi/media/${n}.webp`, `cgi/${n}`]),
+  ...photoMedia.map((n) => [`public/media/${n}.webp`, `photo/${n}`]),
+  ...Object.values(refs).map((f) => [`${REFS}/${f}`, `refs/${f.replace(/\.jpg$/, '')}`]),
+];
+const { execFile } = await import('node:child_process');
+const run = ([src, out]) => new Promise((ok) => execFile('ffmpeg', ['-y', '-v', 'error', '-i', src, '-vf', 'scale=160:-2', '-q:v', '6', `${OUT}/thumbs/${out}.jpg`], () => ok()));
+for (let i = 0; i < jobs.length; i += 16) await Promise.all(jobs.slice(i, i + 16).filter(([src]) => existsSync(src)).map(run));
+for (const [name, img] of Object.entries(cgi)) img.thumb = img.media ? `thumbs/cgi/${name}.jpg` : img.view.replace(/^refs\/(.+)\.jpg$/, 'thumbs/refs/$1.jpg');
+for (const name of Object.keys(photo)) photo[name].thumb = `thumbs/photo/${name}.jpg`;
 await writeFile(`${OUT}/data.json`, JSON.stringify({ built: new Date().toISOString(), refs, variants: { cgi, photo } }));
 console.log(`studio data: ${Object.keys(cgi).length} cgi images, ${Object.keys(photo).length} photo images, ${Object.keys(refs).length} refs`);

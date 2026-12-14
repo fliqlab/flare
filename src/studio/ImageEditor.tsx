@@ -1,6 +1,7 @@
 // The image editor: re-roll an image with its prompt and references (Flux Klein, or Nano Banana 2 as a backup).
 import { useState } from 'react';
 import { abs, api, workerImg, type Data, type Img, type Overrides, type Variant } from './shared';
+import { Picker, refItems } from './Picker';
 
 type Model = 'flux' | 'nano';
 const MODEL_KEY = 'flare.studio.model';
@@ -14,7 +15,7 @@ export function Editor({ name, img, data, variant, ov, reload, current }: { name
   const [model, setModelState] = useState<Model>(() => (localStorage.getItem(MODEL_KEY) === 'flux' ? 'flux' : 'nano'));
   const setModel = (m: Model) => { localStorage.setItem(MODEL_KEY, m); setModelState(m); };
   const [msg, setMsg] = useState('');
-  const [addRef, setAddRef] = useState('');
+  const [picking, setPicking] = useState(false);
   const size = img.size ?? (/^(MEM\.[A-Z]+\d+$|ITEM\.)/.test(name) ? [768, 768] : [768, 1376]);
   const refUrl = (k: string) => (ov.media[k] ? workerImg(variant, k, ov.media[k].v) : abs(`refs/${data.refs[k]}`));
   const editNote = 'Image 1 is the current version of this picture: keep everything that is right in it and fix only what this prompt asks.';
@@ -72,13 +73,11 @@ export function Editor({ name, img, data, variant, ov, reload, current }: { name
               </figure>
             ))}
             <div className="st-addref">
-              <select value={addRef} onChange={(e) => setAddRef(e.target.value)}>
-                <option value="">Add a reference…</option>
-                {Object.keys(data.refs).sort().map((k) => <option key={k} value={k}>{k.replace(/^file:/, '')}</option>)}
-              </select>
-              <button className="st-btn ghost small" disabled={!addRef || refs.length >= 5} onClick={() => { setRefs([...refs, addRef]); setAddRef(''); }}>Add</button>
+              <button className="st-btn ghost small" disabled={refs.length >= 5} onClick={() => setPicking(true)}>+ Add a reference</button>
+              {refs.length >= 5 && <span className="st-fine">5 at most</span>}
             </div>
           </div>
+          {picking && <Picker title="Add a reference image" items={refItems(data, ov, variant)} onClose={() => setPicking(false)} onPick={(k) => { setRefs([...refs, k]); setPicking(false); }} />}
           <div className="st-row">
             <button className="st-btn primary" disabled={!prompt.trim()} onClick={roll}>Re-roll</button>
             <select className="st-model" value={model} onChange={(e) => setModel(e.target.value as Model)} title="Image model">
