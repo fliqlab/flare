@@ -3,7 +3,7 @@
 // (framing, action, who and what they wear) first, then place, light and style, then the references, with
 // nothing that contradicts the shot (no "keep the face" for someone facing away).
 // Writes art/cgi/v4/<code>.<take>.jpg and art/cgi/v4/prompts.json.
-// Usage: NODE_USE_ENV_PROXY=1 node scripts/gen-op00-nb.mjs [--only OP00.7.3] [--takes 2] [--force]
+// Usage: NODE_USE_ENV_PROXY=1 node scripts/gen-op00-nb.mjs [--set OP00,K01] [--only OP00.7.3] [--takes 2] [--force]
 import { writeFile, mkdir, access } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { runware, download } from './runware.mjs';
@@ -24,7 +24,7 @@ const STYLE = 'Style: a polished real-time 3D game CGI render in Unreal Engine 5
 
 const NAME = { alicia: 'Alicia', daniel: 'Daniel', theo: 'Theo', kai: 'Kai', maya_young: 'Maya' };
 const PLACE = {
-  FIELD_PAST: 'the field behind the house', ALICIA_APT_BEDROOM: 'her bedroom', LITTLE_BEAN: 'the cafe', ASTRA_STUDIO: 'the studio', BLOOM_TERRACE: 'the rooftop garden',
+  FIELD_PAST: 'the field behind the house', ALICIA_APT_BEDROOM: 'her bedroom', LITTLE_BEAN: 'the cafe', ASTRA_STUDIO: 'the studio', BLOOM_TERRACE: 'the rooftop garden', VELLISTRA_ROOFTOP: 'the glass rooftop ballroom', VELLISTRA_BALCONY: 'the glass balcony',
 };
 
 /**
@@ -33,7 +33,8 @@ const PLACE = {
  * shot whose camera and framing this one keeps.
  */
 const SHOTS = [];
-const shot = (code, o) => SHOTS.push({ code, who: [], ...o });
+let SET = 'OP00';
+const shot = (code, o) => SHOTS.push({ code, set: SET, who: [], ...o });
 
 // OP00.1: the field, fifteen years ago (Sam's prompts for 1.1 and 1.3)
 shot('OP00.1.1', {
@@ -132,6 +133,37 @@ shot('OP00.8.1', {
   light: 'Cosmic golden and aurora-green light.',
 });
 
+// ---- K01, Kai's first date (the Vellistra gala): she is in frame in her date look. Only her outfit is clay,
+// so the player's own look can be put on her later; her face, hair, skin and everything else are real.
+SET = 'K01';
+const CLAY_LOOK = 'her outfit is a plain sleeveless fitted midi dress and simple heels, and only the outfit is made of smooth matte light-grey clay, like an unpainted plaster sculpture of the clothes; her face, skin, hair and hands are fully real and in natural colour';
+const her = { id: 'alicia', face: true, clay: true };
+shot('REVEAL.K01.alicia', {
+  loc: 'VELLISTRA_ROOFTOP', who: [her],
+  shot: `Full-length shot of Alicia, head to toe in frame, standing at the top of the glass staircase as she arrives at a black-tie gala, facing the camera in a relaxed three-quarter pose, a small confident smile. ${CLAY_LOOK}. Behind her, the glittering ballroom with elegant guests in black tie, softly out of focus.`,
+  light: 'Night: warm golden candlelight and the city lights through the glass walls.',
+});
+shot('K01.3.1.alicia', {
+  loc: 'VELLISTRA_ROOFTOP', who: [her, { id: 'kai', face: true }],
+  shot: `Wide shot of the grand rooftop gala: Kai stands by the bar in a midnight-blue tuxedo, turning as Alicia walks up to him; she is on the left, seen in three-quarter view from the side, full length; ${CLAY_LOOK}. Round candlelit tables, a string quartet and elegant donors in black tie around them, a huge screen on one wall showing slow footage of the sun.`,
+  light: 'Night: golden candlelight, the Manhattan skyline through the glass walls.',
+});
+shot('K01.2.2.alicia', {
+  loc: 'VELLISTRA_ROOFTOP', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: true }],
+  shot: `Over-the-shoulder shot from behind Alicia, who stands at the foot of a glass staircase with her back to the camera (her face is not visible); ${CLAY_LOOK}. At the top of the staircase Kai, in a midnight-blue tuxedo, stands beside an older donor; he has stopped mid-sentence and stares down at her, quietly undone.`,
+  light: 'Night: golden ballroom light.',
+});
+shot('K01.4.1.alicia', {
+  loc: 'VELLISTRA_BALCONY', who: [her, { id: 'kai', face: true }],
+  shot: `Medium two-shot on the quiet glass balcony: Alicia stands at the glass railing on the left, turned toward Kai, ${CLAY_LOOK}. Kai, on the right in a midnight-blue tuxedo with his bow tie loosened, leans on the railing and stares at her, searching her face. The city lights far below.`,
+  light: 'Night: cool city light and warm party light spilling from the glass doors.',
+});
+shot('K01.4.2.alicia', {
+  loc: 'VELLISTRA_BALCONY', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: false }],
+  shot: `Alicia stands in the foreground of the glass balcony with her back to the camera (her face is not visible), full length, ${CLAY_LOOK}. Beyond her, Kai in a midnight-blue tuxedo walks away through the glass doors into the golden ballroom without looking back, seen from behind.`,
+  light: 'Night: golden light through the doors, the city lights below.',
+});
+
 function prompt(s) {
   const refs = [];
   const notes = [];
@@ -140,9 +172,11 @@ function prompt(s) {
   for (const w of s.who) {
     refs.push(`${REF}/CHAR.${w.id}.jpg`);
     const n = NAME[w.id];
+    const pr = w.id === 'alicia' || w.id === 'maya_young' ? 'her' : 'his';
+    const clothes = w.clay ? 'Her clothes are the grey clay outfit described above, not the clothes in this image.' : 'The clothes are as described above, not as in this image.';
     const take = w.note ? `${n}: ${w.note}.` : w.face
-      ? `${n}: match ${w.id === 'alicia' || w.id === 'maya_young' ? 'her' : 'his'} face, hair and build; the clothes are as described above, not as in this image.`
-      : `${n}: match ${w.id === 'alicia' || w.id === 'maya_young' ? 'her' : 'his'} hair colour, hairstyle, build and skin tone only; the face is not visible in this shot. The clothes are as described above.`;
+      ? `${n}: match ${pr} face, hair and build. ${clothes}`
+      : `${n}: match ${pr} hair colour, hairstyle, build and skin tone only; the face is not visible in this shot. ${clothes}`;
     notes.push(`Image ${refs.length} is ${take}`);
   }
   if (!s.who.length && !s.prev) notes.push('No people appear except as described above.');
@@ -171,7 +205,8 @@ async function render(s, take) {
   await download(r.imageURL, out);
   console.log('ok', out);
 }
-const want = (s) => !ONLY || ONLY.includes(s.code);
+const SETS = (arg('--set') ?? 'OP00').split(',');
+const want = (s) => SETS.includes(s.set) && (!ONLY || ONLY.includes(s.code));
 const run = async (list) => {
   const q = list.flatMap((s) => Array.from({ length: TAKES }, (_, t) => [s, t + 1]));
   await Promise.all(Array.from({ length: 5 }, async () => { while (q.length) { const [s, t] = q.shift(); try { await render(s, t); } catch (e) { console.error('FAIL', s.code, String(e).slice(0, 300)); process.exitCode = 1; } } }));
