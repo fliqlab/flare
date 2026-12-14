@@ -15,14 +15,15 @@
 //   GET  /overrides?variant=cgi            -> { lines, media }   public: the game applies these at boot
 //   GET  /media/<variant>/<name>           -> the studio's replacement image (JPG from KV)
 //   POST /studio/check                     -> { ok }
-//   POST /studio/render { prompt, refs, width, height } -> { url, cost }   a re-roll, not saved yet
+//   POST /studio/render { prompt, refs, width, height, model?, fallback? } -> { url, cost, model, note? }
+//        a re-roll, not saved yet; model 'flux' (default, falls back to Nano Banana 2 on failure) or 'nano'
 //   POST /studio/save-image { variant, name, url, prompt }   keep a re-roll as <name>
 //   POST /studio/revert-image { variant, name }               back to the built image
 //   POST /studio/line { variant, id, text, orig }             edit a script line (text null = revert)
 // KV binding STUDIO holds ov:<variant> (the overrides JSON) and img:<variant>:<name> (image bytes).
 // Secrets: RUNWARE_API_KEY (required), ANTHROPIC_API_KEY (optional, used for /line if set).
 // Vars: ALLOWED_ORIGINS (comma list), ASSET_HOSTS (comma list of hosts allowed in image URLs),
-//       IMAGE_MODEL, TEXT_MODEL, ANTHROPIC_MODEL, DAILY_CAP.
+//       IMAGE_MODEL, BACKUP_IMAGE_MODEL (default google:4@3, Nano Banana 2), TEXT_MODEL, ANTHROPIC_MODEL, DAILY_CAP.
 
 const STYLE = 'Photoreal cinematic film still, warm glowing romantic colour grade, soft bloom, gentle aurora green and violet accents in the light, 35mm film grain, shallow depth of field. No text, no captions, no logos, no watermark.';
 // The /flare/cgi/ copy: 3D game-CGI idol look (matches scripts/build-manifest.mjs STYLE_CGI).
@@ -41,6 +42,7 @@ const CATS = {
   TENDER: 'soft, vintage, vulnerable, sweet honesty',
   EDGE: 'dark, teasing, calling him out, making him chase',
 };
+const NANO_SIZES = [[1024, 1024], [848, 1264], [1264, 848], [896, 1200], [1200, 896], [928, 1152], [1152, 928], [768, 1376], [1376, 768], [512, 2048], [2048, 512]];
 const STAR = { 1: 'small and light', 2: 'a real step forward', 3: 'huge, the boldest possible move' };
 
 // soft abuse guard (per isolate)
@@ -177,10 +179,28 @@ async function studio(path, body, env, selfHost) {
       if (!ok) throw new Error(`ref not allowed: ${r.slice(0, 80)}`);
     }
     const w = Math.min(1536, Math.max(256, Number(body.width) || 768)); const h = Math.min(1536, Math.max(256, Number(body.height) || 1376));
-    const task = { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: Math.round(w / 16) * 16, height: Math.round(h / 16) * 16, numberResults: 1, outputFormat: 'JPG', includeCost: true, positivePrompt: clip(body.prompt, 2900) };
-    if (refs.length) task.inputs = { referenceImages: refs };
-    const r = await runware(env, task);
-    return { url: r.imageURL, cost: r.cost };
+    const prompt = clip(body.prompt, 2900);
+    const flux = () => {
+      const task = { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: Math.round(w / 16) * 16, height: Math.round(h / 16) * 16, numberResults: 1, outputFormat: 'JPG', includeCost: true, positivePrompt: prompt };
+      if (refs.length) task.inputs = { referenceImages: refs };
+      return runware(env, task);
+    };
+    const nano = () => {
+      // Nano Banana 2 only takes fixed sizes: use the 1K one nearest in shape.
+      const [nw, nh] = NANO_SIZES.reduce((a, b) => (Math.abs(Math.log((b[0] / b[1]) / (w / h))) < Math.abs(Math.log((a[0] / a[1]) / (w / h))) ? b : a));
+      const task = { taskType: 'imageInference', model: env.BACKUP_IMAGE_MODEL || 'google:4@3', width: nw, height: nh, numberResults: 1, outputFormat: 'JPG', includeCost: true, positivePrompt: prompt };
+      if (refs.length) task.inputs = { referenceImages: refs };
+      return runware(env, task);
+    };
+    if (body.model === 'nano') { const r = await nano(); return { url: r.imageURL, cost: r.cost, model: 'nano' }; }
+    let r;
+    try { r = await flux(); } catch (e) {
+      // Flux failed (down, refused, timed out): fall back to Nano Banana 2 unless asked not to.
+      if (body.fallback === false) throw e;
+      r = await nano();
+      return { url: r.imageURL, cost: r.cost, model: 'nano', note: `Flux failed, used Nano Banana 2 (${String(e.message).slice(0, 120)})` };
+    }
+    return { url: r.imageURL, cost: r.cost, model: 'flux' };
   }
   if (path === '/studio/save-image') {
     if (!nameOk(body.name)) throw new Error('bad name');

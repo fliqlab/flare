@@ -119,12 +119,17 @@ function Images({ data, variant, ov, reload }: { data: Data; variant: Variant; o
   );
 }
 
+type Model = 'flux' | 'nano';
+const MODEL_KEY = 'flare.studio.model';
+
 function Editor({ name, img, data, variant, ov, reload, current }: { name: string; img: Img; data: Data; variant: Variant; ov: Overrides; reload: () => void; current: string }) {
   const edited = ov.media[name];
   const [prompt, setPrompt] = useState(edited?.prompt || img.prompt || '');
   const [refs, setRefs] = useState<string[]>(img.refs ?? []);
   const [useCurrent, setUseCurrent] = useState(!img.prompt);
-  const [cands, setCands] = useState<{ url: string; cost?: number; err?: string; busy?: boolean; id: number }[]>([]);
+  const [cands, setCands] = useState<{ url: string; cost?: number; err?: string; busy?: boolean; id: number; model?: string; note?: string }[]>([]);
+  const [model, setModelState] = useState<Model>(() => (localStorage.getItem(MODEL_KEY) === 'nano' ? 'nano' : 'flux'));
+  const setModel = (m: Model) => { localStorage.setItem(MODEL_KEY, m); setModelState(m); };
   const [msg, setMsg] = useState('');
   const [addRef, setAddRef] = useState('');
   const size = img.size ?? (/^(MEM\.[A-Z]+\d+$|ITEM\.)/.test(name) ? [768, 768] : [768, 1376]);
@@ -136,8 +141,8 @@ function Editor({ name, img, data, variant, ov, reload, current }: { name: strin
     setCands((c) => [{ url: '', busy: true, id }, ...c]);
     const r = [...(useCurrent ? [current] : []), ...refs.map(refUrl)];
     try {
-      const out = await api<{ url: string; cost: number }>('/studio/render', { prompt: useCurrent ? `${prompt}\n${editNote}` : prompt, refs: r, width: size[0], height: size[1] });
-      setCands((c) => c.map((x) => (x.id === id ? { ...x, busy: false, url: out.url, cost: out.cost } : x)));
+      const out = await api<{ url: string; cost: number; model?: string; note?: string }>('/studio/render', { prompt: useCurrent ? `${prompt}\n${editNote}` : prompt, refs: r, width: size[0], height: size[1], model });
+      setCands((c) => c.map((x) => (x.id === id ? { ...x, busy: false, url: out.url, cost: out.cost, model: out.model, note: out.note } : x)));
     } catch (e) { setCands((c) => c.map((x) => (x.id === id ? { ...x, busy: false, err: String((e as Error).message) } : x))); }
   };
   const keep = async (url: string) => {
@@ -193,7 +198,13 @@ function Editor({ name, img, data, variant, ov, reload, current }: { name: strin
           </div>
           <div className="st-row">
             <button className="st-btn primary" disabled={!prompt.trim()} onClick={roll}>Re-roll</button>
-            <span className="st-fine">{size[0]}×{size[1]} · Flux Klein · about $0.01–0.02 each · press again for more takes</span>
+            <select className="st-model" value={model} onChange={(e) => setModel(e.target.value as Model)} title="Image model">
+              <option value="flux">Flux Klein</option>
+              <option value="nano">Nano Banana 2</option>
+            </select>
+            <span className="st-fine">{model === 'flux'
+              ? `${size[0]}×${size[1]} · about $0.01–0.02 each · if Flux fails it falls back to Nano Banana 2`
+              : 'nearest supported size · about $0.07 each · often better at keeping faces and fixing details'} · press again for more takes</span>
           </div>
           {msg && <p className="st-fine">{msg}</p>}
         </div>
@@ -203,6 +214,7 @@ function Editor({ name, img, data, variant, ov, reload, current }: { name: strin
           {cands.map((c) => (
             <figure key={c.id}>
               {c.busy ? <div className="st-wait">Rendering…</div> : c.err ? <div className="st-wait st-err">{c.err}</div> : <a href={c.url} target="_blank" rel="noreferrer"><img src={c.url} alt="" /></a>}
+              {c.url && <figcaption className="st-fine">{c.model === 'nano' ? 'Nano Banana 2' : 'Flux Klein'}{c.cost ? ` · $${c.cost.toFixed(3)}` : ''}{c.note ? ' · Flux failed, used the backup' : ''}</figcaption>}
               {c.url && <button className="st-btn primary small" onClick={() => keep(c.url)}>Use this</button>}
             </figure>
           ))}

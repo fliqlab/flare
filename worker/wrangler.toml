@@ -7,6 +7,7 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://samfliqlab.github.io,http://localhost:5173,http://localhost:4173"
 ASSET_HOSTS = "samfliqlab.github.io,raw.githubusercontent.com"
 IMAGE_MODEL = "bfl:flux@3-image-klein"
+BACKUP_IMAGE_MODEL = "google:4@3"   # Nano Banana 2: the studio backup when Flux fails
 TEXT_MODEL = "anthropic:claude@haiku-5.5"
 ANTHROPIC_MODEL = "claude-haiku-5-5"
 DAILY_CAP = "3000"
