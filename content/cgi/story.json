@@ -23,11 +23,11 @@
     },
     {
      "t": "nar",
-     "text": "I was eight. A solar storm hit Earth, and the sky over our town turned green."
+     "text": "I was eight the night of the storm. "
     },
     {
      "t": "nar",
-     "text": "Mom and I were lying in the field behind our house, watching it."
+     "text": "It was the biggest solar storm in a century, and my mom and I went to watch it."
     },
     {
      "t": "img",
@@ -38,20 +38,20 @@
      "t": "say",
      "who": "MAYA",
      "tone": "",
-     "text": "Remember this, mija. You don't have to choose what looks right. You choose what you want."
+     "text": "See this beauty, mija? Choose what you want in life and it's all yours. "
     },
     {
      "t": "img",
      "code": "OP00.1.3",
-     "text": "Maya glows. Young Alicia reaches for her."
+     "text": "Maya crumbles to glowing dust"
     },
     {
      "t": "nar",
-     "text": "Then Mom started to glow. And then she was gone."
+     "text": "That's the night my mom disappeared. She just dissolved into the night."
     },
     {
      "t": "nar",
-     "text": "The police said she walked out on us. Nobody believed what I saw. Kids make things up."
+     "text": "Nobody believed me. They said I made it up."
     },
     {
      "t": "placeholder",
@@ -81,7 +81,7 @@
     },
     {
      "t": "nar",
-     "text": "The same dream again. I've had it since I was eight."
+     "text": "I awoke from the same dream I'd had for years. But I suppose it made sense today."
     },
     {
      "t": "img",
@@ -92,7 +92,7 @@
      "t": "say",
      "who": "NEWS",
      "tone": "",
-     "text": "Good morning, New York. Tonight, the biggest solar storm in over a hundred years hits Earth."
+     "text": "Good morning, New York. Tonight, the biggest solar storm in over twenty years will hit Brooklyn."
     },
     {
      "t": "say",
@@ -128,20 +128,20 @@
         "t": "say",
         "who": "NEWS",
         "tone": "",
-        "text": "Experts say the last storm this strong was fifteen years ago. That night, several people were reported missing."
+        "text": "The last solar storm led to several strange anomalies. Some people believe these storms have a connection to the soul."
        }
       ],
       "B": [
        {
         "t": "nar",
-        "text": "I don't need the news. I remember exactly what a storm like that looks like."
+        "text": "That's enough of that. I don't need to be reminded of that night."
        }
       ]
      }
     },
     {
      "t": "nar",
-     "text": "Tonight I'm going to be outside, looking up. Whatever happens."
+     "text": "Tonight I'm going to be there, no matter what."
     },
     {
      "t": "scene",
@@ -163,33 +163,33 @@
      "t": "say",
      "who": "KAI",
      "tone": "",
-     "text": "Oat latte, extra shot. You look like you didn't sleep."
+     "text": "Damn, babe. You look like you saw a ghost... Who kept you awake all night."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "I slept. I had the dream again."
+     "text": "I had the dream again."
     },
     {
      "t": "say",
      "who": "KAI",
      "tone": "",
-     "text": "The field?"
+     "text": "About your mom?"
     },
     {
      "t": "nar",
-     "text": "Kai is my oldest friend. He was in the field that night too, with his dad."
+     "text": "Kai is my oldest friend. "
     },
     {
      "t": "nar",
-     "text": "He's the only person who never told me I made it up."
+     "text": "He's the only person who believed what happened to my mom. "
     },
     {
      "t": "say",
      "who": "KAI",
      "tone": "",
-     "text": "It's the storm. Everyone's talking about it. My dad's locked himself in his office with the blinds down. He does that every time there's a big one."
+     "text": "This storm's got everybody on edge. My dad's locked himself in his office with the blinds down. I'm going to see him tonight."
     },
     {
      "t": "choice",
@@ -198,12 +198,12 @@
      "options": [
       {
        "id": "A",
-       "text": "“Do you want me to come check on him?”",
+       "text": "“Do you want me to come?”",
        "effects": []
       },
       {
        "id": "B",
-       "text": "“Come watch it with me tonight. Like when we were kids.”",
+       "text": "“Come watch with me tonight. Like when we were kids.”",
        "effects": []
       }
      ],
@@ -223,7 +223,7 @@
         "t": "say",
         "who": "KAI",
         "tone": "",
-        "text": "I can't. You already have plans."
+        "text": "You already have plans, according to Mr. Boyfriend."
        }
       ]
      }
@@ -232,21 +232,21 @@
      "t": "say",
      "who": "KAI",
      "tone": "",
-     "text": "Daniel's been texting me about rooftop lighting all week. He's planned something big for you tonight."
+     "text": "Daniel's been texting me nervous all week. He's planned something big for you."
     },
     {
      "t": "nar",
-     "text": "Something big? Daniel and I have been together six years. Is he going to..."
+     "text": "Something big? Daniel and I have been together six years. Is he about to...?"
     },
     {
      "t": "say",
      "who": "KAI",
      "tone": "",
-     "text": "Wear something warm. It's going to be a big night."
+     "text": "It's going to be a big night."
     },
     {
      "t": "nar",
-     "text": "He doesn't look happy about it. I don't ask why."
+     "text": "Suddenly, my alarm goes off. I'm late for Theo!"
     },
     {
      "t": "scene",
@@ -266,7 +266,7 @@
     },
     {
      "t": "nar",
-     "text": "This is my studio. My first collection launches next week. It's all about the storm I saw as a kid."
+     "text": "It took me years of saving to open my own fashion label: Astra. My first collection comes out tonight. And fittingly, it's all about the storm."
     },
     {
      "t": "img",
@@ -277,23 +277,23 @@
      "t": "say",
      "who": "THEO",
      "tone": "",
-     "text": "Delivery for the woman who's been staring at the sun all week."
+     "text": "Delivery for my favorite starchild."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "You're not supposed to stare at the sun, Theo."
+     "text": "You are literally the corniest guy I know, Theo."
     },
     {
      "t": "say",
      "who": "THEO",
      "tone": "",
-     "text": "Then stop being so bright. Open it."
+     "text": "Only because I remember how much you love corn."
     },
     {
      "t": "nar",
-     "text": "Theo prints the fabrics for my collection. Everyone at the studio calls him my work husband."
+     "text": "Theo's an artist, and he creates patterns for my collections. Everyone at the studio calls him my work husband, which I know he hates."
     },
     {
      "t": "pull",
@@ -304,7 +304,7 @@
      "t": "say",
      "who": "THEO",
      "tone": "",
-     "text": "I painted the print at four in the morning. I couldn't stop picturing you in it."
+     "text": "This print came to me at four in the morning last night, and I knew I had to give it to you. Here."
     },
     {
      "t": "choice",
@@ -330,7 +330,7 @@
         "t": "say",
         "who": "THEO",
         "tone": "",
-        "text": "Too late. Straight to my head."
+        "text": "Too late. Straight in the forehead like a headshot."
        }
       ],
       "B": [
@@ -338,7 +338,7 @@
         "t": "say",
         "who": "THEO",
         "tone": "",
-        "text": "Sleep is for people who don't love their work."
+        "text": "How can I sleep when I've got such a gorgeous client waiting?"
        }
       ]
      }
@@ -356,11 +356,11 @@
     },
     {
      "t": "nar",
-     "text": "The press preview is at five. I need one look to open the show."
+     "text": "The press preview for my first collection is at five. It's time to try out Theo's creation on a model."
     },
     {
      "t": "nar",
-     "text": "The theme is the storm. Dark, sleek and a little dangerous."
+     "text": "The theme of tonight is the storm. Dark, sleek and a little dangerous."
     },
     {
      "t": "system",
@@ -378,7 +378,7 @@
         "t": "say",
         "who": "ALICIA",
         "tone": "",
-        "text": "That's it. That's the storm."
+        "text": "That's it. There's the storm."
        }
       ]
      }
@@ -398,23 +398,23 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "Hey. You ready? I have a rooftop. And snacks. And a blanket, because you always forget to be cold until you're freezing."
+     "text": "Hey lovely. That previous was amazing. You ready to go? I was thinking we could watch the storm on the roof. I brought snacks and a blanket, because I'm sure you forgot a jacket."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "You planned something."
+     "text": "You planned something?"
     },
     {
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "I plan everything. That's my whole thing."
+     "text": "I plan everything. That's, like, my whole thing. Ever since college! "
     },
     {
      "t": "nar",
-     "text": "Daniel lent me a pen in the second week of college and never asked for it back. We've been together ever since. Six years."
+     "text": "Daniel lent me a pen in the second week of freshman year and fell madly in love. It took a couple tries before I went out with him, but I've never looked back since."
     },
     {
      "t": "choice",
@@ -428,7 +428,7 @@
       },
       {
        "id": "B",
-       "text": "“Snacks, plural? Okay, I'm in.”",
+       "text": "“I can't wait to see what you've got planned for us, babe.”",
        "effects": []
       }
      ],
@@ -440,7 +440,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "Okay. Wow. Okay, follow me."
+        "text": "Somebody's in a romantic mood."
        }
       ],
       "B": [
@@ -448,7 +448,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "Plural. I'm not an amateur."
+        "text": "You're gonna love it... I hope."
        }
       ]
      }
@@ -462,7 +462,7 @@
     {
      "t": "place",
      "code": "ESTAB.BLOOM_TERRACE",
-     "name": "Bloom Terrace · that night"
+     "name": "Astra Studio Rooftop · that night"
     },
     {
      "t": "img",
@@ -477,7 +477,7 @@
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "Daniel. Look. It's happening."
+     "text": "Daniel. Look. The solar flares are here."
     },
     {
      "t": "img",
@@ -486,7 +486,7 @@
     },
     {
      "t": "nar",
-     "text": "It looks exactly like the night Mom disappeared."
+     "text": "It looks exactly like the night Mom disappeared. But before I can say anything, I can see Daniel out of the corner of my eye. He's sinking to his knees."
     },
     {
      "t": "img",
@@ -497,15 +497,15 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "I had a whole speech. But honestly... Alicia, will you marry me?"
+     "text": "Babe? I had a whole speech. But honestly... Alicia, will you marry me?"
     },
     {
      "t": "nar",
-     "text": "Six years. A ring. Everything I ever planned."
+     "text": "Oh my! This is everything I ever wanted..."
     },
     {
      "t": "nar",
-     "text": "So why can't I breathe?"
+     "text": "So why can't I get this lump out of my throat?"
     },
     {
      "t": "fx",
@@ -541,7 +541,7 @@
     },
     {
      "t": "nar",
-     "text": "That was Kai. Kai, in a tux, proposing to me. That's not possible."
+     "text": "It was like everything sort of... glitched. And then Daniel was gone. And Kai was there. Proposing."
     },
     {
      "t": "fx",
@@ -557,7 +557,7 @@
      "t": "say",
      "who": "THEO",
      "tone": "",
-     "text": "There you are. Say yes."
+     "text": "I wish I could paint you saying yes, my love."
     },
     {
      "t": "fx",
@@ -573,7 +573,7 @@
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "I... I don't..."
+     "text": "I... I don't... What's happening to me?"
     },
     {
      "t": "fx",
@@ -604,7 +604,7 @@
     },
     {
      "t": "nar",
-     "text": "Three faces. Three lives. And somehow, all of them are mine."
+     "text": "Suddenly, the world tips over. And as the sun flares above me, I'm torn apart."
     },
     {
      "t": "system",
@@ -639,7 +639,7 @@
     },
     {
      "t": "nar",
-     "text": "I'm back on the roof. Daniel is still kneeling. Here, only a few seconds have passed."
+     "text": "Suddenly, it's like stepping through a broken mirror and I'm back on the rooftop with Daniel."
     },
     {
      "t": "nar",
@@ -649,7 +649,7 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "Ally? You're shaking. Is that a no? Is it too soon?"
+     "text": "Ally? Are you okay? Was this a bad idea?"
     },
     {
      "t": "choice",
@@ -658,12 +658,12 @@
      "options": [
       {
        "id": "A",
-       "text": "“I need a minute. I'm so sorry.”",
+       "text": "“I need a minute.”",
        "effects": []
       },
       {
        "id": "B",
-       "text": "“Don't move. I'll be right back.”",
+       "text": "“I'll be right back.”",
        "effects": []
       }
      ],
@@ -716,7 +716,7 @@
     },
     {
      "t": "nar",
-     "text": "My studio is two floors down. I need a locked door and five minutes to think."
+     "text": "My head is splintered in three. Floods of conflicting memories crash into each other as I race to my studio. I just need a locked door and time to think."
     },
     {
      "t": "scene",
@@ -754,19 +754,19 @@
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "Oh. Hi. Whoa. You're big."
+     "text": "Oh. Hi. Whoa. I'm finally out of there. Your soul reeks, by the way."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "I'm having a stroke."
+     "text": "What the hell? Did you just come out of me?"
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "I don't think so? Honestly, I don't know. I just got here."
+     "text": "Rude. And... yes? No? Maybe I did? I dunno. It's confusing."
     },
     {
      "t": "choice",
@@ -792,7 +792,7 @@
         "t": "say",
         "who": "FRAGMENT",
         "tone": "",
-        "text": "I don't know. I was hoping you'd know."
+        "text": "I don't know. I was hoping you'd have some idea. I was in your soul, after all."
        }
       ],
       "B": [
@@ -800,7 +800,7 @@
         "t": "say",
         "who": "FRAGMENT",
         "tone": "",
-        "text": "Ow. Okay. I don't know what I am either, so that's fair."
+        "text": "Hey. There's no need for violence. But honestly, I'd prolly do the same thing if I were you. Which, who knows, maybe I am!"
        }
       ]
      }
@@ -815,25 +815,25 @@
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "The light in the sky tonight. I was in it. Then I fell out of it, and into you."
+     "text": "I think I'm from the flare. All I remember was a burst of light, a big whoosh, and then I was trapped in your stinky old soul. "
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "Into me?"
+     "text": "You were... in my soul?"
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "Don't ask me how. I don't remember anything before the storm. Not my name. Not what I am. Nothing."
+     "text": "Wow, I may not have any memories, but you're seriously slow on the uptake. Yes."
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "Except one thing. It came back while you were in that other life just now. Want to see?"
+     "text": "I did remember one thing when you fell into that other timeline. It just sort of came to me."
     },
     {
      "t": "system",
@@ -853,7 +853,7 @@
        "t": "say",
        "who": "FRAGMENT",
        "tone": "V.O.",
-       "text": "Falling. Light everywhere. Her. And one thought: not again."
+       "text": "I was falling. There was light everywhere. Then I thought \"Her\". And \"not again\"."
       }
      ]
     },
@@ -861,7 +861,7 @@
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "\"Not again.\" I have no idea what that means. But I want to."
+     "text": "You prolly messed something up for me before sometime, didn't you?"
     },
     {
      "t": "nar",
@@ -882,25 +882,25 @@
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "Here's the thing. Before you jumped, I had nothing. Now I have that."
+     "text": "So here's the thing. I remembered something when you switched timelines."
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "So I think when you jump, I remember. And when you get close to one of them, I feel... brighter. Maybe that brings more back."
+     "text": "It seems like when you jump, I remember. And when you get close to one of those hunks of men, I get like... brighter, somehow. So you gotta keep jumping."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "You want me to keep doing this? I just lived a whole other life by accident."
+     "text": "I'm not doing that anymore."
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "And how was he?"
+     "text": "You have to. Because whatever you did in that storm caused some serious breakdown in the timeline. So if you don't get me my memories back, we could have like a serious collapse of the whole space-time continuum thingy. But no pressure."
     },
     {
      "t": "choice",
@@ -909,12 +909,12 @@
      "options": [
       {
        "id": "A",
-       "text": "“...Actually, kind of wonderful.”",
+       "text": "\"Go away. I'm not doing it.\"",
        "effects": []
       },
       {
        "id": "B",
-       "text": "“That's not the point.”",
+       "text": "\"Fine. How do I go back?\"",
        "effects": []
       }
      ],
@@ -926,7 +926,7 @@
         "t": "say",
         "who": "FRAGMENT",
         "tone": "",
-        "text": "See? Everybody wins."
+        "text": "Well, you don't really have a choice. The timeline's collapsing either way. So you're gonna jump back whether you like it or not."
        }
       ],
       "B": [
@@ -934,7 +934,7 @@
         "t": "say",
         "who": "FRAGMENT",
         "tone": "",
-        "text": "That's a yes. I'm made of light, not stupid."
+        "text": "There's my girl. You might live a couple more minutes after all. So you use the collapsing timeline to jump."
        }
       ]
      }
@@ -947,19 +947,19 @@
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "And what's that? The cracked glass on the wall?"
+     "text": "What do you mean the timeline's collapsing?"
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "No idea. It showed up when we got here. It says Timeline Stability."
+     "text": "Well, they're like melding together or something. Right now, I'd estimate the timeline's halfway to breaking point."
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "It was at a hundred when I fell. Now it's not. If the timelines break down, something bad happens. I can feel it."
+     "text": "I'm not sure exactly what happens at zero, but I think it's fair to say it's not good for any beings who, what's the word again? Oh yeah, breathe."
     },
     {
      "t": "system",
@@ -975,7 +975,7 @@
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "So. You go see them. I get my memories back. Deal?"
+     "text": "So what do you say? Wanna go get to know those sexy studs so I can get my memory back and save us?"
     },
     {
      "t": "scene",
@@ -992,17 +992,17 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "O.S.",
-     "text": "Ally? I'm not mad. I'm just out here. Whenever you're ready."
+     "text": "Ally? Are you okay? I'm sorry I rushed you. Can we just talk?"
     },
     {
      "t": "say",
      "who": "FRAGMENT",
      "tone": "",
-     "text": "Sweet. Not now, though. Pick a life."
+     "text": "Aww, sweet guy. But not the timeline you need to be worried about. For now."
     },
     {
      "t": "nar",
-     "text": "I came down here to stop this. Instead, I'm deciding who to see first."
+     "text": "Oh god. I can't believe I'm actually going to do this. Okay, which life do I choose first?"
     },
     {
      "t": "system",
@@ -1031,7 +1031,7 @@
     {
      "t": "place",
      "code": "ESTAB.DORM_HALL",
-     "name": "Campus dorms · freshman week, six years ago"
+     "name": "Campus dorms · six years ago"
     },
     {
      "t": "fx",
@@ -1050,24 +1050,24 @@
     },
     {
      "t": "nar",
-     "text": "Now I'm eighteen again, moving into my college dorm. And I remember a whole other life. One where Daniel and I never got together.",
+     "text": "Now, where the hell am I?",
      "cond": "first"
     },
     {
      "t": "nar",
-     "text": "Both lives are in my head at the same time. And they both feel real.",
+     "text": "Wait a second. I know this place. It's my Freshman dorm. And it's where I met Daniel.",
      "cond": "first"
     },
     {
      "t": "nar",
-     "text": "It's happening again. Freshman year, in the life where Daniel and I are just friends.",
+     "text": "And it's where I met Daniel. Tomorrow, he offers me a pencil in class.",
      "cond": "later"
     },
     {
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "Ow. Okay. That box came out of nowhere."
+     "text": "Ouch. I just tripped on one of your boxes, new girl."
     },
     {
      "t": "choice",
@@ -1113,7 +1113,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "Then I have no excuse. I'm Daniel. Hi."
+        "text": "Then I have no excuse. But I guess it was a good excuse to talk to you. I'm Daniel. Hi."
        }
       ]
      }
@@ -1125,11 +1125,11 @@
     },
     {
      "t": "nar",
-     "text": "This is the first time I ever met Daniel. In my real life, he lent me a pen a week later, and we got together that same month."
+     "text": "But wait, I don't meet Daniel, here. He's not in my dorm. Something is wrong."
     },
     {
      "t": "nar",
-     "text": "In this life, that never happens. But the way he's looking at me... I didn't notice it the first time. I notice it now."
+     "text": "The way he's looking at me... he didn't look at me in college like that. Did he?"
     },
     {
      "t": "scene",
@@ -1149,11 +1149,11 @@
     },
     {
      "t": "nar",
-     "text": "This is Gwen, my roommate. In this life, she's my best friend."
+     "text": "This is Gwen, my roommate. At least that's the same."
     },
     {
      "t": "nar",
-     "text": "Tonight is the Freshers Formal, the first big party of the year. My high-school boyfriend, Tyler, is supposed to drive up and take me."
+     "text": "Tonight is the Freshers Formal, the first big party of the year. My boyfriend from high school, Tyler, is supposed to drive up and take me. But wait, I remember breaking up with Tyler Junior year."
     },
     {
      "t": "img",
@@ -1164,19 +1164,19 @@
      "t": "say",
      "who": "GWEN",
      "tone": "",
-     "text": "He did not."
+     "text": "Let me guess. Tyler cancelled. The prick."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "He did."
+     "text": "It's a long drive from Rhode Island, Gwen."
     },
     {
      "t": "say",
      "who": "GWEN",
      "tone": "",
-     "text": "Okay. You're coming with me and my lab partner. It'll be weird, but it'll be fun weird."
+     "text": "That's it, you're done with that loser. I'm gonna find you a better date tonight."
     },
     {
      "t": "img",
@@ -1187,7 +1187,7 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "Hey. Sorry. Thin walls. I heard. (beat) My date tonight is my laptop. So if you want someone to go with... as friends."
+     "text": "Hey. Sorry, the walls are like paper. I couldn't help but overheard. My date tonight bailed, too. So if you want someone to go with... as friends."
     },
     {
      "t": "choice",
@@ -1225,7 +1225,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "Great. Cool. Great. Eight o'clock?"
+        "text": "Great. Cool. Uh, awesome. Eight o'clock?"
        }
       ],
       "B": [
@@ -1247,13 +1247,13 @@
      "t": "say",
      "who": "GWEN",
      "tone": "",
-     "text": "Hallway guy. Nice."
+     "text": "Hallway guy. Nice. Still better than Tyler."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "It's not like that. He's just being nice."
+     "text": "Oh stop it."
     },
     {
      "t": "choice",
@@ -1262,12 +1262,12 @@
      "options": [
       {
        "id": "A",
-       "text": "“He's just being nice. Right?”",
+       "text": "\"I love Tyler. He's my person.\"",
        "effects": []
       },
       {
        "id": "B",
-       "text": "“Okay, he's a little cute.”",
+       "text": "\"Okay, new guy is pretty cute.\"",
        "effects": []
       }
      ],
@@ -1279,7 +1279,7 @@
         "t": "say",
         "who": "GWEN",
         "tone": "",
-        "text": "Sure. Guys always offer their whole night to be nice."
+        "text": "He's your person-al warning system against unprotected sex."
        }
       ],
       "B": [
@@ -1287,18 +1287,18 @@
         "t": "say",
         "who": "GWEN",
         "tone": "",
-        "text": "A little? Al, he looked at you like you invented the sun."
+        "text": "Oh, is that a blush, girl? You should flirt with him tonight."
        }
       ]
      }
     },
     {
      "t": "nar",
-     "text": "In my real life, I never went to this formal. I stayed in and waited for Tyler to call. He never did."
+     "text": "I'm so confused. I never went to this formal. I never waited on Tyler. I didn't meet Daniel here."
     },
     {
      "t": "nar",
-     "text": "This time I'm going. And I want to look good."
+     "text": "But this time, I'm going with Daniel. So I should look good."
     },
     {
      "t": "pull",
@@ -1334,7 +1334,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "Look at you. Okay, now I'm underdressed."
+        "text": "You, uh, I feel pretty underdressed, now."
        }
       ],
       "FAIL": [
@@ -1373,7 +1373,7 @@
     },
     {
      "t": "nar",
-     "text": "The Freshers Formal. Three hundred eighteen-year-olds who don't know anyone yet."
+     "text": "The Freshers Formal. Three hundred eighteen-year-olds who don't know anyone yet. Awkward, personified. Thus why I didn't go last time."
     },
     {
      "t": "say",
@@ -1391,7 +1391,7 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "Then we're doing great."
+     "text": "Okay. Then I vote we leave."
     },
     {
      "t": "choice",
@@ -1433,7 +1433,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "I can't dance. I want that on the record."
+        "text": "Oh, we're dancing? I can't dance. I want that on the record."
        }
       ],
       "B": [
@@ -1441,7 +1441,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "This punch is mostly sugar. I love it."
+        "text": "Do you think anybody would notice if we slipped in some whiskey?"
        }
       ]
      }
@@ -1453,7 +1453,7 @@
     },
     {
      "t": "nar",
-     "text": "He's a terrible dancer. He doesn't care at all. I'd forgotten how much I loved that about him."
+     "text": "Some things never change. Daniel's a terrible dancer, even in this world. But he's also seriously adorable."
     },
     {
      "t": "scene",
@@ -1470,7 +1470,7 @@
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "So. Slow song. We could sit this one out. Totally fine. Friends sit out slow songs all the time."
+     "text": "So, uh, slow song. If this is too much, totally no pressure. We can sit it out."
     },
     {
      "t": "choice",
@@ -1479,7 +1479,7 @@
      "options": [
       {
        "id": "A",
-       "text": "“One song. As friends.”",
+       "text": "“It's fine as long as we leave room for the holy ghost, as my mom used to say.”",
        "effects": [
         {
          "t": "chem",
@@ -1512,7 +1512,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "As friends. Yeah. Totally."
+        "text": "Ha, you had a super Christian mom, too? Twinsies."
        }
       ],
       "B": [
@@ -1520,7 +1520,7 @@
         "t": "say",
         "who": "DANIEL",
         "tone": "",
-        "text": "Air. Good. Air is great."
+        "text": "Air. Good. Air is great. Can't, uh, can't live without it. Right?"
        }
       ]
      }
@@ -1553,13 +1553,13 @@
     },
     {
      "t": "nar",
-     "text": "For a second he was the other Daniel. Six years older, on the roof, with the ring."
+     "text": "Suddenly, I feel a sense of intense vertigo, like I'm falling. And for a moment, I'm starring at an older Daniel on the roof of my studio."
     },
     {
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "You okay? You looked at me like you'd seen a ghost."
+     "text": "You okay? You look like you've seen a ghost."
     },
     {
      "t": "scene",
@@ -1581,13 +1581,13 @@
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "Why did you offer? Tonight. You don't even know me."
+     "text": "Why did you offer to take me tonight? You don't even know me."
     },
     {
      "t": "say",
      "who": "DANIEL",
      "tone": "",
-     "text": "Everyone should get a good first night. (beat) And I wanted to."
+     "text": "I wanted to. You seem cool. And plus, I need friends."
     },
     {
      "t": "choice",
@@ -1596,7 +1596,7 @@
      "options": [
       {
        "id": "A",
-       "text": "“I'm really glad it was you.”",
+       "text": "“I'm really glad you did”",
        "effects": [
         {
          "t": "chem",
@@ -1644,11 +1644,11 @@
     },
     {
      "t": "nar",
-     "text": "He fell for me today. In the hallway, with a box on his foot."
+     "text": "As I go to my room, I feel his gaze on the back of my neck, and I can't help but smile softly."
     },
     {
      "t": "nar",
-     "text": "It's going to take me years to notice. Unless this time, I'm paying attention."
+     "text": "Maybe this strange new world isn't as bad as I feared..."
     },
     {
      "t": "stab",
@@ -1701,27 +1701,27 @@
     },
     {
      "t": "nar",
-     "text": "Whoa. What just happened? One second I'm on a rooftop and Daniel is proposing.",
+     "text": "My head is killing me this morning. Did I stay out late with Gwen again? Did Connor keep me up with his rock music? Why do I feel weird?",
      "cond": "first"
     },
     {
      "t": "nar",
-     "text": "Now I'm in a kitchen in Queens, and I remember a whole other life. A family I never had.",
+     "text": "Woah, wait a sec! Where am I? One second, I'm on the roof with Daniel, my fiance. And now... Wait, who's Daniel? It's like I can't even remember him.",
      "cond": "first"
     },
     {
      "t": "nar",
-     "text": "Both lives are in my head at the same time. And they both feel real.",
+     "text": "There's like two lives in my head. Oh damn, it hurts. It feels like my head's coming apart.",
      "cond": "first"
     },
     {
      "t": "nar",
-     "text": "It's happening again. I'm at the Doyles', in the life where I grew up with them.",
+     "text": "I remember both lives so clearly. Daniel meeting me in college in one, and me getting fostered by Connor Doyle's parents in the other.",
      "cond": "later"
     },
     {
      "t": "nar",
-     "text": "In this life, the Doyles adopted me when I was nine. I'm in my last year of fashion school. And this is my brother, Connor. He's a cop."
+     "text": "I don't own Astra. I live in The Bronx with my brother... Connor. And I'm in fashion school. What is this?"
     },
     {
      "t": "img",
@@ -1730,29 +1730,29 @@
     },
     {
      "t": "nar",
-     "text": "That's my face. Twenty feet tall, on a warehouse in Red Hook."
+     "text": "Ding. My phone lights up, pulling me back to reality. It's a message from Gwen: a link to an Instagram post with the words \"he did it again.\" My heart sinks."
     },
     {
      "t": "nar",
-     "text": "LUMEN is a street artist. Nobody knows who he is. He paints glowing skies on buildings all over the city, and the police want him badly."
+     "text": "LUMEN, the criminal street artists. He paints illegal murals all around the city. And lately, I swear he's painting... me."
     },
     {
      "t": "say",
      "who": "CONNOR",
      "tone": "",
-     "text": "He painted my sister. On a wall. This guy is a menace."
+     "text": "We're gonna find him, sis. The whole department's looking out for this sicko. You're safe."
     },
     {
      "t": "say",
      "who": "ALICIA",
      "tone": "",
-     "text": "I've had forty messages since six a.m. Someone asked for my autograph at the bodega."
+     "text": "Some dude stalked me home from the bodega this morning asking if I was \"that chick from the LUMEN mural.\""
     },
     {
      "t": "say",
      "who": "CONNOR",
      "tone": "",
-     "text": "I'm going to find him, Al. I'm on his case now. Personally."
+     "text": "I just asked the chief to head up his case. LUMEN will be in a jail cell by the end of the month, mark my words!"
     },
     {
      "t": "choice",
@@ -1761,12 +1761,12 @@
      "options": [
       {
        "id": "A",
-       "text": "“Good. Find him.”",
+       "text": "“Good. Find him. Fast.”",
        "effects": []
       },
       {
        "id": "B",
-       "text": "“Why would he paint me? I've never met him.”",
+       "text": "“Why would he paint me?\"",
        "effects": []
       }
      ],
@@ -1778,7 +1778,7 @@
         "t": "say",
         "who": "CONNOR",
         "tone": "",
-        "text": "Oh, I will. Nobody does this to my family."
+        "text": "Trust me, I will. And I'll make sure he hurts before they send him to Rykers. Nobody puts my sister in danger."
        }
       ],
       "B": [
@@ -1786,7 +1786,7 @@
         "t": "say",
         "who": "CONNOR",
         "tone": "",
-        "text": "That's what scares me. He knows your face."
+        "text": "That's what scares me. He knows your face. What if he's watching the house?"
        }
       ]
      }
@@ -1804,7 +1804,7 @@
     },
     {
      "t": "nar",
-     "text": "Gwen is my best friend from fashion school. She's been setting me up on dates for a year. They never go well."
+     "text": "Gwen texts me the moment Connor's gone. \"I've got a date for you. My classmate Theo. He's seriously divine. Wear something pretty.\""
     },
     {
      "t": "img",
@@ -1818,12 +1818,12 @@
      "options": [
       {
        "id": "A",
-       "text": "Text back: ”My face is on a wall. I'm not in a dating mood.”",
+       "text": "Text back: ”My face is all over social media. I'm not in a dating mood.”",
        "effects": []
       },
       {
        "id": "B",
-       "text": "Text back: ”Fine. One drink.”",
+       "text": "Text back: ”Fine. But somewhere outside the city.\"",
        "effects": []
       }
      ],
@@ -1833,20 +1833,20 @@
       "A": [
        {
         "t": "nar",
-        "text": "Gwen replies: \"That's exactly why you need a drink. GO.\""
+        "text": "Gwen replies: \"That's exactly why you need to get lost on Theo's dreamy eyes\""
        }
       ],
       "B": [
        {
         "t": "nar",
-        "text": "Gwen replies: \"One drink is how all great love stories start.\""
+        "text": "Gwen replies: \"He said he can do Long Island. Deal?\""
        }
       ]
      }
     },
     {
      "t": "nar",
-     "text": "Fine. One drink. And I'm going to look good doing it."
+     "text": "Gwen doesn't take 'no' for an answer. I've learned it's easier to stop arguing. I guess I should get ready for my date, then."
     },
     {
      "t": "pull",
@@ -1869,7 +1869,7 @@
         "t": "say",
         "who": "THEO",
         "tone": "",
-        "text": "Gwen undersold you. Massively."
+        "text": "Um, hi! Gwen undersold you. Massively."
        }
       ],
       "PASS": [
@@ -1877,7 +1877,7 @@
         "t": "say",
         "who": "THEO",
         "tone": "",
-        "text": "Hey. You came. Gwen said you might bail."
+        "text": "Hey. You came. Gwen showed me your picture and I thought you might bail."
        }
       ],
       "FAIL": [
@@ -1885,7 +1885,7 @@
         "t": "say",
         "who": "THEO",
         "tone": "",
-        "text": "Hi. You look... like you'd rather be somewhere else."
+        "text": "Hi. You look..., um, like you'd rather be somewhere else."
        },
        {
         "t": "nar",
