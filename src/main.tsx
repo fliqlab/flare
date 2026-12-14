@@ -4,6 +4,7 @@ import App from './App';
 import './styles/app.css';
 import { ART } from './variant';
 import { installSparkle } from './fx/sparkle';
+import { loadOverrides } from './live/overrides';
 
 document.documentElement.classList.add(`art-${ART}`);
 if (ART === 'cgi') {
@@ -15,4 +16,5 @@ if (ART === 'cgi') {
   installSparkle();
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+// studio edits first (short timeout), then the game
+loadOverrides().finally(() => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>));

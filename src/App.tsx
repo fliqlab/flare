@@ -6,6 +6,7 @@ import { MemCard, MemoryViewer, PullOverlay } from './screens/Pull';
 import { Confirm, Crash, Dev, EndCard, PurchaseConfirm, Store, Title } from './screens/Meta';
 import { StabPop, Toasts } from './components/Bits';
 import { AvatarScreen } from './screens/Avatar';
+import { Runs } from './screens/Runs';
 
 export default function App() {
   const screen = useGame((s) => s.screen);
@@ -13,6 +14,7 @@ export default function App() {
   return (
     <div className="frame">
       {screen === 'title' && <Title />}
+      {screen === 'runs' && <Runs />}
       {screen === 'story' && <StoryScreen />}
       {screen === 'hub' && <Hub />}
       {screen === 'timeline' && <TimelineScreen />}

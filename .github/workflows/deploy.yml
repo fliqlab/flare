@@ -20,6 +20,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -30,6 +31,8 @@ jobs:
       - run: node scripts/build-variant.mjs cgi
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # the studio's data and reference images, served at /<repo>/studio/
+      - run: node scripts/build-studio.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

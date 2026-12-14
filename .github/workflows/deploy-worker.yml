@@ -1,21 +1,30 @@
 name: Deploy live proxy (Cloudflare Worker)
-# Needs repo secrets: CLOUDFLARE_API_TOKEN (Workers edit), CLOUDFLARE_ACCOUNT_ID, RUNWARE_API_KEY.
-# Optional: ANTHROPIC_API_KEY (power-up lines via Claude directly).
+# Needs repo secrets: CLOUDFLARE_API_TOKEN (Workers edit), CLOUDFLARE_ACCOUNT_ID.
+# Optional repo secrets, each copied to the worker only when set (otherwise the worker keeps its own):
+#   RUNWARE_API_KEY, ANTHROPIC_API_KEY, STUDIO_PASSWORD (the password for /flare/studio/).
 on:
   workflow_dispatch:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
-      - uses: cloudflare/wrangler-action@v3
+      - uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: worker
-          secrets: |
-            RUNWARE_API_KEY
-            ANTHROPIC_API_KEY
+          node-version: 22
+      - run: npx --yes wrangler@4 deploy --keep-vars
+      - name: Copy secrets that are set
         env:
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STUDIO_PASSWORD: ${{ secrets.STUDIO_PASSWORD }}
+        run: |
+          for name in RUNWARE_API_KEY ANTHROPIC_API_KEY STUDIO_PASSWORD; do
+            if [ -n "${!name}" ]; then printf '%s' "${!name}" | npx --yes wrangler@4 secret put "$name"; else echo "$name not set as a repo secret: the worker keeps its own"; fi
+          done

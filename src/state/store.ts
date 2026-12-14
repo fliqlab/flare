@@ -10,7 +10,7 @@ import { draw, pullTen, type PullContext } from '../game/gacha';
 import { audio, type Bed } from '../audio/audio';
 import { liveLine } from '../live/ai';
 import { bark, type BarkTrigger } from '../game/barks';
-import { storageKey } from '../variant';
+import { createRun, currentRunId, deleteRun as dropRun, loadRunSave, saveKey, setCurrentRun, updateRun } from './runs';
 import { AVATAR_PRICE, avatarsOn, setAvatar } from '../game/avatar';
 import { swapShot } from '../live/looks';
 import liveShots from '../../content/cgi/live-shots.json';
@@ -18,9 +18,8 @@ import liveShots from '../../content/cgi/live-shots.json';
 /** CGI copy: shots after a date that show her in the look the player chose (rendered live, per-avatar fallback). */
 const LIVE_SHOTS = liveShots as Record<string, string[]>;
 
-const KEY = storageKey('flare.save.v2');
 
-export type Screen = 'title' | 'story' | 'hub' | 'timeline' | 'wardrobe' | 'memories' | 'design' | 'end';
+export type Screen = 'title' | 'runs' | 'story' | 'hub' | 'timeline' | 'wardrobe' | 'memories' | 'design' | 'end';
 export interface Toast { id: number; text: string; accent?: string; kind?: 'chem' | 'stab' | 'info' | 'reward' }
 export interface PullShow { items: Item[]; source: 'story' | 'wardrobe' | 'styling' | 'roll' | 'gift'; ctx: PullContext; canReroll: boolean; free: boolean }
 
@@ -60,6 +59,10 @@ interface Actions {
   skip: () => void;
   closeCard: () => void;
   closeMemCard: () => void;
+  // runs
+  openRun: (id: string) => void;
+  newRun: (name: string) => void;
+  deleteRun: (id: string) => void;
   pickAvatar: (id: string, name: string) => void;
   changeAvatar: (id: string, name: string) => boolean;
   // date
@@ -82,11 +85,9 @@ interface Actions {
 
 type State = UI & Actions & { save: Save };
 
-function load(): Save {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) { const s = JSON.parse(raw) as Save; if (s.v === 2) return { ...newSave(), ...s, settings: { ...newSave().settings, ...s.settings } }; }
-  } catch { /* corrupt save */ }
+function load(id = currentRunId()): Save {
+  const s = id ? (loadRunSave(id) as Save | null) : null;
+  if (s?.v === 2) return { ...newSave(), ...s, settings: { ...newSave().settings, ...s.settings } };
   return newSave();
 }
 
@@ -485,6 +486,22 @@ export const useGame = create<State>((set, get) => {
       patchRun((r) => ({ ...r, block: null, place: null, timelineCard: null }));
       advance();
     },
+    openRun: (id) => {
+      setCurrentRun(id);
+      set({ save: load(id), pullShow: null, crash: false });
+      get().continueGame();
+    },
+    newRun: (name) => {
+      const keep = get().save.settings;
+      const r = createRun(name);
+      setCurrentRun(r.id);
+      set({ save: { ...newSave(), settings: { ...keep, forceRarity: null, forceResult: null } } });
+      startEpisode('OP00');
+    },
+    deleteRun: (id) => {
+      dropRun(id);
+      if (!currentRunId()) set({ save: newSave() });
+    },
     pickAvatar: (id, name) => {
       patch((s) => ({ ...s, avatar: id, name: name.trim() || 'Alicia' }));
       if (get().save.run?.block === 'avatar') { patchRun((r) => ({ ...r, block: null })); advance(); }
@@ -647,8 +664,25 @@ useGame.subscribe((st, prev) => {
   if (st.save === prev.save) return;
   if (st.save.avatar !== prev.save.avatar || st.save.name !== prev.save.name) setAvatar(st.save.avatar, st.save.name);
   clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => localStorage.setItem(KEY, JSON.stringify(st.save)), 250);
+  saveTimer = window.setTimeout(() => {
+    const id = currentRunId();
+    if (!id) return; // nothing is saved until a run is picked or started
+    localStorage.setItem(saveKey(id), JSON.stringify(st.save));
+    updateRun(id, { updated: Date.now(), avatar: st.save.avatar, hero: st.save.name, where: whereOf(st.save) });
+  }, 250);
 });
 
-export const resetSave = () => { localStorage.removeItem(KEY); useGame.setState({ save: newSave(), screen: 'title', pullShow: null, devOpen: false, storeOpen: false }); };
+/** Where a run is up to, for its card on the runs screen. */
+function whereOf(s: Save): string {
+  if (s.run) return story.episodes[s.run.ep]?.title ?? s.run.ep;
+  if (s.hubIntroDone) return 'In the studio';
+  return s.episodes.OP00 ? 'Opening' : 'Just started';
+}
+
+/** Dev menu reset: deletes the current run (other runs stay) and goes back to the runs screen. */
+export const resetSave = () => {
+  const id = currentRunId();
+  if (id) dropRun(id);
+  useGame.setState({ save: newSave(), screen: 'runs', pullShow: null, devOpen: false, storeOpen: false });
+};
 export type { Rarity };

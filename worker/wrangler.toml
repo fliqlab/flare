@@ -11,6 +11,12 @@ TEXT_MODEL = "anthropic:claude@haiku-5.5"
 ANTHROPIC_MODEL = "claude-haiku-5-5"
 DAILY_CAP = "3000"
 
+# the studio's edits (overrides JSON and replacement images)
+[[kv_namespaces]]
+binding = "STUDIO"
+id = "4f977c659b984854b00dd9a5f0bc02aa"
+
 # Secrets (never in this file):
 #   RUNWARE_API_KEY    required: wrangler secret put RUNWARE_API_KEY (or the GitHub Action, or the dashboard)
+#   STUDIO_PASSWORD    required for /studio: the password for the studio page
 #   ANTHROPIC_API_KEY  optional: power-up lines via Claude directly instead of Runware text

@@ -191,7 +191,10 @@ async function up(file) {
 let cost = 0;
 const reviews = (await exists(`${RAW}/review.json`)) ? JSON.parse(await readFile(`${RAW}/review.json`, 'utf8')) : {};
 /** Render one image (with an optional review and one retry), keep the raw JPG, and write the webp. */
+// every render's recipe (prompt, reference images, size), for the studio's re-roll (scripts/build-studio.mjs)
+const recipes = {};
 async function render(name, prompt, images, { size = [768, 1376], qa = null, webp = true } = {}) {
+  recipes[name] = { prompt, refs: images, size };
   const raw = `${RAW}/${name}.jpg`;
   if (!FORCE && (await exists(raw))) { if (webp) await toWebp(name); return raw; }
   let best = null;
@@ -396,4 +399,8 @@ if (STEPS.includes('shots') && !ONLY) {
   }
   await writeFile(`${LIVE}/swaps.json`, JSON.stringify({ style: STYLE, swaps }, null, 1));
 }
+// keep the recipes of everything this run touched (a run of all steps with nothing to render costs nothing)
+const recipeFile = `${RAW}/recipes.json`;
+const allRecipes = { ...JSON.parse(await readFile(recipeFile, 'utf8').catch(() => '{}')), ...recipes };
+await writeFile(recipeFile, JSON.stringify(allRecipes, null, 1));
 console.log(`image cost: ${cost.toFixed(4)}${REVIEW ? ` · review cost: ${reviewCost().toFixed(4)}` : ''}`);

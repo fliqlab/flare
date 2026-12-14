@@ -7,15 +7,12 @@ import { audio } from '../audio/audio';
 import { callLog, health } from '../live/ai';
 
 export function Title() {
-  const s = useGame((x) => x.save);
-  const { newGame, continueGame } = useGame.getState();
-  const started = !!s.episodes.OP00 || !!s.run;
+  const { go } = useGame.getState();
   useEffect(() => { audio.play('main'); }, []);
-  const start = (f: () => void) => { audio.unlock(); audio.play('main'); f(); };
   return (
     <div className="screen title-screen" onClick={(e) => {
-      if ((e.target as HTMLElement).closest('.logo, .title-reset')) return;
-      start(started ? continueGame : newGame);
+      if ((e.target as HTMLElement).closest('.logo')) return;
+      audio.unlock(); audio.play('main'); go('runs');
     }}>
       <div className="shot-layer">
         <video className="shot" src={mediaUrl('TITLE.SKY').replace('.webp', '.mp4')} poster={mediaUrl('TITLE.SKY')} autoPlay muted loop playsInline />
@@ -23,9 +20,6 @@ export function Title() {
       <div className="title-center"><Logo size={64} /></div>
       <div className="title-foot">
         <div className="title-tap">Tap to enter the timeline</div>
-        {started && (
-          <button className="title-reset" onClick={() => useGame.getState().set({ confirm: { title: 'Start over?', body: 'Your progress, wardrobe and gems reset.', ok: 'Start over', onOk: () => start(newGame) } })}>Start over</button>
-        )}
       </div>
     </div>
   );
@@ -196,7 +190,7 @@ export function Dev() {
             <button className="btn ghost small" onClick={() => { close(); useGame.getState().go('end'); }}>End card</button>
             <button className="btn ghost small" onClick={() => { close(); useGame.getState().go('title'); }}>Title</button>
           </div>
-          <div className="dev-row"><label>Reset prototype</label><button className="btn small" style={{ background: 'var(--danger)', color: '#fff' }} onClick={() => { resetSave(); toast('Save reset'); }}>Reset everything</button></div>
+          <div className="dev-row"><label>Reset prototype</label><button className="btn small" style={{ background: 'var(--danger)', color: '#fff' }} onClick={() => { resetSave(); toast('Run deleted'); }}>Delete this run</button></div>
         </>}
 
         {tab === 'wallet' && <>

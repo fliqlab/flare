@@ -11,6 +11,15 @@
 //   POST /line    { guy, cat, stars, scene, options:[a,b], examples } -> { choice, reply, thought }
 //       Writes a power-up choice and his reaction in his voice.
 //   GET  /health  -> { ok, image, text }
+// Studio (the /flare/studio/ page; every POST needs { password } = the STUDIO_PASSWORD secret):
+//   GET  /overrides?variant=cgi            -> { lines, media }   public: the game applies these at boot
+//   GET  /media/<variant>/<name>           -> the studio's replacement image (JPG from KV)
+//   POST /studio/check                     -> { ok }
+//   POST /studio/render { prompt, refs, width, height } -> { url, cost }   a re-roll, not saved yet
+//   POST /studio/save-image { variant, name, url, prompt }   keep a re-roll as <name>
+//   POST /studio/revert-image { variant, name }               back to the built image
+//   POST /studio/line { variant, id, text, orig }             edit a script line (text null = revert)
+// KV binding STUDIO holds ov:<variant> (the overrides JSON) and img:<variant>:<name> (image bytes).
 // Secrets: RUNWARE_API_KEY (required), ANTHROPIC_API_KEY (optional, used for /line if set).
 // Vars: ALLOWED_ORIGINS (comma list), ASSET_HOSTS (comma list of hosts allowed in image URLs),
 //       IMAGE_MODEL, TEXT_MODEL, ANTHROPIC_MODEL, DAILY_CAP.
@@ -137,6 +146,75 @@ The picture shows only her, once: no item cards, no product shots, no second fig
   return { url: r.imageURL };
 }
 
+// ---- studio
+const VARIANTS = ['cgi', 'photo'];
+const fails = new Map();
+function checkPassword(body, env, ip) {
+  if (!env.STUDIO_PASSWORD) throw Object.assign(new Error('STUDIO_PASSWORD secret not set on the worker'), { status: 503 });
+  const f = (fails.get(ip) || []).filter((t) => Date.now() - t < 600_000);
+  if (f.length >= 10) throw Object.assign(new Error('too many wrong passwords, try again in 10 minutes'), { status: 429 });
+  const a = String(body.password || ''); const b = String(env.STUDIO_PASSWORD);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  if (diff) { fails.set(ip, [...f, Date.now()]); throw Object.assign(new Error('wrong password'), { status: 401 }); }
+}
+const variantOf = (v) => (VARIANTS.includes(v) ? v : 'cgi');
+const nameOk = (n) => /^[A-Za-z0-9_.-]{1,80}$/.test(String(n || ''));
+async function readOv(env, variant) {
+  const j = await env.STUDIO.get(`ov:${variant}`, 'json');
+  return { lines: {}, media: {}, ...(j || {}) };
+}
+const writeOv = (env, variant, ov) => env.STUDIO.put(`ov:${variant}`, JSON.stringify(ov));
+
+async function studio(path, body, env, selfHost) {
+  if (path === '/studio/check') return { ok: true };
+  const variant = variantOf(body.variant);
+  if (path === '/studio/render') {
+    const refs = (Array.isArray(body.refs) ? body.refs : []).slice(0, 6).map(String);
+    for (const r of refs) {
+      let ok = assetOk(r, env) || lookOk(r, env);
+      try { ok = ok || new URL(r).hostname === selfHost; } catch { /* bad url */ }
+      if (!ok) throw new Error(`ref not allowed: ${r.slice(0, 80)}`);
+    }
+    const w = Math.min(1536, Math.max(256, Number(body.width) || 768)); const h = Math.min(1536, Math.max(256, Number(body.height) || 1376));
+    const task = { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: Math.round(w / 16) * 16, height: Math.round(h / 16) * 16, numberResults: 1, outputFormat: 'JPG', includeCost: true, positivePrompt: clip(body.prompt, 2900) };
+    if (refs.length) task.inputs = { referenceImages: refs };
+    const r = await runware(env, task);
+    return { url: r.imageURL, cost: r.cost };
+  }
+  if (path === '/studio/save-image') {
+    if (!nameOk(body.name)) throw new Error('bad name');
+    if (!lookOk(body.url, env)) throw new Error('url not allowed');
+    const res = await fetch(body.url);
+    if (!res.ok) throw new Error(`could not fetch the image (${res.status})`);
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength > 8e6) throw new Error('image too big');
+    await env.STUDIO.put(`img:${variant}:${body.name}`, buf, { metadata: { type: res.headers.get('content-type') || 'image/jpeg' } });
+    const ov = await readOv(env, variant);
+    ov.media[body.name] = { v: Date.now(), prompt: clip(body.prompt, 2900) };
+    await writeOv(env, variant, ov);
+    return { ok: true, v: ov.media[body.name].v };
+  }
+  if (path === '/studio/revert-image') {
+    if (!nameOk(body.name)) throw new Error('bad name');
+    const ov = await readOv(env, variant);
+    delete ov.media[body.name];
+    await writeOv(env, variant, ov);
+    await env.STUDIO.delete(`img:${variant}:${body.name}`);
+    return { ok: true };
+  }
+  if (path === '/studio/line') {
+    const id = clip(body.id, 120);
+    if (!id) throw new Error('bad id');
+    const ov = await readOv(env, variant);
+    if (body.text == null) delete ov.lines[id];
+    else ov.lines[id] = { text: clip(body.text, 600), orig: clip(body.orig, 600) };
+    await writeOv(env, variant, ov);
+    return { ok: true };
+  }
+  throw new Error('not found');
+}
+
 const recipes = new Map();
 async function swapRecipe(base) {
   const hit = recipes.get(base);
@@ -227,6 +305,18 @@ export default {
     if (url.pathname === '/health') {
       return json({ ok: true, image: !!env.RUNWARE_API_KEY, text: env.ANTHROPIC_API_KEY ? `anthropic:${env.ANTHROPIC_MODEL || 'claude-haiku-5-5'}` : `runware:${env.TEXT_MODEL || 'anthropic:claude@haiku-5.5'}` }, 200, headers);
     }
+    if (req.method === 'GET' && url.pathname === '/overrides') {
+      if (!env.STUDIO) return json({ lines: {}, media: {} }, 200, headers);
+      const ov = await readOv(env, variantOf(url.searchParams.get('variant')));
+      return new Response(JSON.stringify(ov), { status: 200, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=20' } });
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/media/') && env.STUDIO) {
+      const [, , variant, name] = url.pathname.split('/');
+      const key = `img:${variantOf(variant)}:${decodeURIComponent(name || '')}`;
+      const { value, metadata } = await env.STUDIO.getWithMetadata(key, 'arrayBuffer');
+      if (!value) return new Response('not found', { status: 404, headers });
+      return new Response(value, { status: 200, headers: { ...headers, 'Access-Control-Allow-Origin': '*', 'Content-Type': metadata?.type || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+    }
     if (req.method !== 'POST') return json({ error: 'not found' }, 404, headers);
     if (!ok) return json({ error: 'origin not allowed' }, 403, headers);
     if (!env.RUNWARE_API_KEY) return json({ error: 'RUNWARE_API_KEY secret not set on the worker' }, 503, headers);
@@ -242,6 +332,15 @@ export default {
 
     let body;
     try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400, headers); }
+    if (url.pathname.startsWith('/studio/')) {
+      try {
+        if (!env.STUDIO) throw new Error('STUDIO KV binding missing');
+        checkPassword(body, env, ip);
+        return json(await studio(url.pathname, body, env, url.hostname), 200, headers);
+      } catch (e) {
+        return json({ error: String(e.message || e).slice(0, 300) }, e.status || 502, headers);
+      }
+    }
     try {
       if (url.pathname === '/reveal') return json(await reveal(body, env), 200, headers);
       if (url.pathname === '/look') return json(await look(body, env), 200, headers);

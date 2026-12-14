@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 import { avatarCode } from '../game/avatar';
+import { mediaOverride } from '../live/overrides';
 import { useGame } from '../state/store';
 
 const BASE = import.meta.env.BASE_URL;
 /** A media code ("D01.4.2", "ITEM.HC01") or a full URL (live renders). */
-export const mediaUrl = (code: string) => (/^(https?:|data:|blob:)/.test(code) ? code : `${BASE}media/${avatarCode(code)}.webp`);
+export const mediaUrl = (code: string) => {
+  if (/^(https?:|data:|blob:)/.test(code)) return code;
+  const file = avatarCode(code);
+  return mediaOverride(file) ?? `${BASE}media/${file}.webp`;
+};
 
 export function Img({ code, className = '', push = false, alt = '', label }: { code: string | null; className?: string; push?: boolean; alt?: string; label?: string }) {
   const [failed, setFailed] = useState(false);
