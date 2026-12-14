@@ -1,10 +1,12 @@
-// Phase 1 of the Nano Banana 2 rebuild (docs/image-rules.md): the opening, OP00, up to the split, Alicia only.
-// Built from the live studio script and Sam's edited prompts. Prompts follow the house order: the shot
+// The Nano Banana 2 rebuild of every CGI image (docs/image-rules.md). Phase 1 was OP00 up to the split, Alicia
+// only; phase 2 is everything else and the other avatars. Built from the live studio script and Sam's edited prompts. Prompts follow the house order: the shot
 // (framing, action, who and what they wear) first, then place, light and style, then the references, with
 // nothing that contradicts the shot (no "keep the face" for someone facing away).
-// Writes art/cgi/v4/<code>.<take>.jpg and art/cgi/v4/prompts.json.
-// Usage: NODE_USE_ENV_PROXY=1 node scripts/gen-op00-nb.mjs [--set OP00,K01] [--only OP00.7.3] [--takes 2] [--force]
-import { writeFile, mkdir, access } from 'node:fs/promises';
+// Writes art/cgi/v4/<code>.<take>.jpg and art/cgi/v4/prompts.json. Shots marked av also get .nia and .rose
+// versions, edited from the picked .alicia take (art/cgi/v4/picks.json, default take 1) so the shot stays the same.
+// Sets: OP00 HUB00 D01 T01 K01 PLATES EXTRA MEM ITEMMEM STUDIO AVATAR, and AV (the .nia/.rose edits of the sets given).
+// Usage: NODE_USE_ENV_PROXY=1 node scripts/gen-nb.mjs [--set OP00,K01] [--only OP00.7.3] [--takes 2] [--force] [--av]
+import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { runware, download } from './runware.mjs';
 
@@ -18,12 +20,16 @@ const OUT = 'art/cgi/v4';
 const REF = 'art/cgi/refs';
 await mkdir(OUT, { recursive: true });
 const exists = (f) => access(f).then(() => true, () => false);
+const PICKS = JSON.parse(await readFile(`${OUT}/picks.json`, 'utf8').catch(() => '{}'));
+export const pick = (code) => `${OUT}/${code}.${PICKS[code] ?? 1}.jpg`;
 
 // tone and style: after the shot, never before it
 const STYLE = 'Style: a polished real-time 3D game CGI render in Unreal Engine 5 style from a premium otome romance game, not a photograph. Smooth skin with soft subsurface scattering, silky strand-rendered hair, natural eyes (both the same size and looking the same way, irises in natural colours that never glow), natural adult proportions, any visible hand with exactly five relaxed fingers. Soft cinematic light with a gentle rim light and bloom, shallow depth of field. No text, no captions, no logos, no watermark.';
 
-const NAME = { alicia: 'Alicia', daniel: 'Daniel', theo: 'Theo', kai: 'Kai', maya_young: 'Maya' };
+const NAME = { alicia: 'Alicia', nia: 'Nia', rose: 'Rose', daniel: 'Daniel', theo: 'Theo', kai: 'Kai', maya_young: 'Maya', maya: 'Maya', gwen: 'Gwen', connor: 'Connor' };
+const SHE = new Set(['alicia', 'nia', 'rose', 'maya_young', 'maya', 'gwen']);
 const PLACE = {
+  DORM_HALL: 'the dorm hallway', DORM_ROOM: 'the dorm room', UNION_HALL: 'the student union hall', CAMPUS_QUAD: 'the campus quad', ASTRA_HALLWAY: 'the studio hallway', DOYLE_KITCHEN: 'the family kitchen', BUSHWICK_BAR: 'the bar', BUSHWICK_STREET: 'the street', MAYA_HOUSE: 'the dining room',
   FIELD_PAST: 'the field behind the house', ALICIA_APT_BEDROOM: 'her bedroom', LITTLE_BEAN: 'the cafe', ASTRA_STUDIO: 'the studio', BLOOM_TERRACE: 'the rooftop garden', VELLISTRA_ROOFTOP: 'the glass rooftop ballroom', VELLISTRA_BALCONY: 'the glass balcony',
 };
 
@@ -53,7 +59,7 @@ shot('OP00.1.3', {
   light: 'Night under the aurora, golden light from the dissolving sand: dreamlike, frightening and beautiful.',
 });
 // OP00.2: her bedroom, dawn
-shot('OP00.2.1.alicia', {
+shot('OP00.2.1.alicia', { av: true,
   loc: 'ALICIA_APT_BEDROOM', who: [{ id: 'alicia', face: true }],
   shot: 'Medium close-up of Alicia sitting bolt upright in bed, just woken from a nightmare with a gasp, one hand pressed to her chest, eyes wide, her hair messy from sleep. She wears a soft oversized white sleep t-shirt. Beside her on the pillow her phone lights up and buzzes.',
   light: 'Dawn: soft pink morning light through the window.',
@@ -91,12 +97,12 @@ shot('OP00.6.1', {
   light: 'Dusk: the studio lamps are on, blue evening light through the skylight.',
 });
 // OP00.7: the rooftop, the storm
-shot('OP00.7.1.alicia', {
+shot('OP00.7.1.alicia', { av: true,
   loc: 'BLOOM_TERRACE', who: [{ id: 'alicia', face: true }, { id: 'daniel', face: true }],
   shot: 'Wide shot of the fairy-lit rooftop garden at night. Alicia stands at the brick parapet on the left, wrapped in a wool blanket over a long camel wool coat, looking up at the sky; Daniel stands beside her on the right in a camel overcoat over a cream knit sweater, watching her instead of the sky. Both are seen in three-quarter view. Beyond them the Brooklyn skyline glitters and the sky is just starting to ripple green.',
   light: 'Night: string lights and the first green glow of the aurora.',
 });
-shot('OP00.7.2.alicia', {
+shot('OP00.7.2.alicia', { av: true,
   loc: 'BLOOM_TERRACE', who: [{ id: 'alicia', face: true }],
   shot: 'Close-up of Alicia\'s face, looking up at the sky in awe, eyes wet, lips parted, a wool blanket wrapped around her shoulders. Green and violet aurora light ripples across her face.',
   light: 'Night, lit by the aurora.',
@@ -111,7 +117,7 @@ shot('OP00.7.4', {
   shot: 'The same low-angle shot as image 1, but now Kai is the one kneeling on one knee on the gravel, holding up the open ring box, eyes burning with emotion, looking up toward the camera. He wears a midnight-blue tuxedo with a white shirt and a navy bow tie. The green aurora above.',
   light: 'Night, aurora green light, a faint digital flicker in the light.',
 });
-shot('OP00.N2.alicia', {
+shot('OP00.N2.alicia', { av: true,
   loc: 'BLOOM_TERRACE', who: [{ id: 'alicia', face: true }],
   shot: 'Close-up of Alicia, shocked and frightened, staring down at someone kneeling in front of her (out of frame), a wool blanket around her shoulders. The aurora above pulses, with a faint digital glitch distortion in the light.',
   light: 'Night, harsh pulsing aurora light.',
@@ -135,52 +141,78 @@ shot('OP00.8.1', {
 
 // ---- K01, Kai's first date (the Vellistra gala): she is in frame in her date look. Only her outfit is clay,
 // so the player's own look can be put on her later; her face, hair, skin and everything else are real.
-SET = 'K01';
+SET = 'PLATES';
 const CLAY_LOOK = 'her outfit is a plain sleeveless fitted midi dress and simple heels, and only the outfit is made of smooth matte light-grey clay, like an unpainted plaster sculpture of the clothes; her face, skin, hair and hands are fully real and in natural colour';
 const her = { id: 'alicia', face: true, clay: true };
-shot('REVEAL.K01.alicia', {
+shot('PLATE.REVEAL.K01.alicia', {
   loc: 'VELLISTRA_ROOFTOP', who: [her],
   shot: `Full-length shot of Alicia, head to toe in frame, standing at the top of the glass staircase as she arrives at a black-tie gala, facing the camera in a relaxed three-quarter pose, a small confident smile. ${CLAY_LOOK}. Behind her, the glittering ballroom with elegant guests in black tie, softly out of focus.`,
   light: 'Night: warm golden candlelight and the city lights through the glass walls.',
 });
-shot('K01.3.1.alicia', {
+shot('PLATE.K01.3.1.alicia', {
   loc: 'VELLISTRA_ROOFTOP', who: [her, { id: 'kai', face: true }],
   shot: `Wide shot of the grand rooftop gala: Kai stands by the bar in a midnight-blue tuxedo, turning as Alicia walks up to him; she is on the left, seen in three-quarter view from the side, full length; ${CLAY_LOOK}. Round candlelit tables, a string quartet and elegant donors in black tie around them, a huge screen on one wall showing slow footage of the sun.`,
   light: 'Night: golden candlelight, the Manhattan skyline through the glass walls.',
 });
-shot('K01.2.2.alicia', {
+shot('PLATE.K01.2.2.alicia', {
   loc: 'VELLISTRA_ROOFTOP', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: true }],
   shot: `Over-the-shoulder shot from behind Alicia, who stands at the foot of a glass staircase with her back to the camera (her face is not visible); ${CLAY_LOOK}. At the top of the staircase Kai, in a midnight-blue tuxedo, stands beside an older donor; he has stopped mid-sentence and stares down at her, quietly undone.`,
   light: 'Night: golden ballroom light.',
 });
-shot('K01.4.1.alicia', {
+shot('PLATE.K01.4.1.alicia', {
   loc: 'VELLISTRA_BALCONY', who: [her, { id: 'kai', face: true }],
   shot: `Medium two-shot on the quiet glass balcony: Alicia stands at the glass railing on the left, turned toward Kai, ${CLAY_LOOK}. Kai, on the right in a midnight-blue tuxedo with his bow tie loosened, leans on the railing and stares at her, searching her face. The city lights far below.`,
   light: 'Night: cool city light and warm party light spilling from the glass doors.',
 });
-shot('K01.4.2.alicia', {
+shot('PLATE.K01.4.2.alicia', {
   loc: 'VELLISTRA_BALCONY', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: false }],
   shot: `Alicia stands in the foreground of the glass balcony with her back to the camera (her face is not visible), full length, ${CLAY_LOOK}. Beyond her, Kai in a midnight-blue tuxedo walks away through the glass doors into the golden ballroom without looking back, seen from behind.`,
   light: 'Night: golden light through the doors, the city lights below.',
 });
 
+await import('./nb-sets.mjs').then((m) => m.define({ shot, set: (x) => { SET = x; }, SHOTS, pick }));
+avatarEdits();
+
+/** The .nia and .rose versions of every av shot: an edit of the picked .alicia take, so nothing else changes. */
+function avatarEdits() {
+  for (const s of [...SHOTS]) {
+    if (!s.av) continue;
+    const base = s.code.replace(/\.alicia$/, '');
+    const her = s.who.find((w) => w.id === 'alicia');
+    for (const av of ['nia', 'rose']) {
+      const keep = s.painted === 'both' ? 'her face (for the face painted in the mural) and her hair colour, hairstyle and skin tone (for the woman seen from behind)'
+        : her && !her.face && !s.painted ? 'her hair colour, hairstyle and skin tone (her face is not visible in this shot)' : 'her face, skin tone, eyes and exact hairstyle, length and colour (braids stay braids, curls stay curls)';
+      SHOTS.push({ code: `${base}.${av}`, set: 'AV', of: s.set, who: [], dep: s.code, square: s.square, edit: { refs: [pick(s.code), `${REF}/CHAR.${av}.jpg`], notes: `Image 1 is the finished shot. Image 2 is ${NAME[av]}: give the woman in image 1 ${keep} from image 2.` },
+        shot: `Edit image 1: ${s.painted === true ? `repaint the woman's face in the painting or mural as ${NAME[av]}, the woman in image 2, in the same paint and light` : s.painted === 'both' ? `replace the young woman (Alicia) walking in the street, and the face painted in the mural, with ${NAME[av]}, the woman in image 2` : `replace the young woman (Alicia) with ${NAME[av]}, the woman in image 2`}. Keep everything else in image 1 exactly the same: the camera, framing, pose, gesture, expression, her clothes, every other person, the place and the light.` });
+    }
+  }
+}
+
+// people get the character style; empty places the set style; a shot that shows written words says only those
+const STYLE_SET = 'Style: a polished real-time 3D game environment render in Unreal Engine 5 style from a premium otome romance game, not a photograph. Clean stylised materials, cinematic light with gentle bloom, soft global illumination, shallow depth of field. No text, no captions, no logos, no watermark.';
+function styleOf(s) {
+  const st = s.who.length || s.set === 'AV' || s.set === 'PLATES' ? STYLE : STYLE_SET;
+  return s.words ? st.replace('No text, no captions, no logos, no watermark.', 'No captions, no logos, no watermark, and no words except the ones the shot describes, spelled exactly.') : st;
+}
+
 function prompt(s) {
   const refs = [];
   const notes = [];
-  if (s.prev) { refs.push(`${OUT}/${s.prev}.1.jpg`); notes.push(`Image ${refs.length} is the previous shot: keep its camera angle, framing, place and light, and change only what the shot above describes.`); }
+  if (s.edit) return { refs: s.edit.refs, text: `${s.shot}\n${styleOf(s)}\nReferences: ${s.edit.notes}` };
+  if (s.prev) { refs.push(pick(s.prev)); notes.push(`Image ${refs.length} is the previous shot: keep its camera angle, framing, place and light, and change only what the shot above describes.`); }
   if (s.loc) { refs.push(`${REF}/LOC.${s.loc}.jpg`); notes.push(`Image ${refs.length} is ${PLACE[s.loc] ?? 'the place'}: use its architecture, materials and colours. Frame the shot as described above, not as image ${refs.length} is framed.`); }
   for (const w of s.who) {
     refs.push(`${REF}/CHAR.${w.id}.jpg`);
     const n = NAME[w.id];
-    const pr = w.id === 'alicia' || w.id === 'maya_young' ? 'her' : 'his';
-    const clothes = w.clay ? 'Her clothes are the grey clay outfit described above, not the clothes in this image.' : 'The clothes are as described above, not as in this image.';
+    const pr = SHE.has(w.id) ? 'her' : 'his';
+    const clothes = w.clay ? `${pr === 'her' ? 'Her' : 'His'} clothes are the grey clay outfit described above, not the clothes in this image.` : 'The clothes are as described above, not as in this image.';
     const take = w.note ? `${n}: ${w.note}.` : w.face
       ? `${n}: match ${pr} face, hair and build. ${clothes}`
       : `${n}: match ${pr} hair colour, hairstyle, build and skin tone only; the face is not visible in this shot. ${clothes}`;
     notes.push(`Image ${refs.length} is ${take}`);
   }
   if (!s.who.length && !s.prev) notes.push('No people appear except as described above.');
-  return { refs, text: `${s.shot}\n${s.light}\n${STYLE}\nReferences: ${notes.join(' ')}` };
+  return { refs, text: `${s.shot}\n${s.light}\n${styleOf(s)}\nReferences: ${notes.join(' ')}` };
 }
 
 const uploads = new Map();
@@ -198,7 +230,9 @@ async function render(s, take) {
   const p = prompt(s);
   log[s.code] = { prompt: p.text, refs: p.refs };
   if (!FORCE && (await exists(out))) return;
-  const task = { taskType: 'imageInference', model: MODEL, width: 768, height: 1376, numberResults: 1, outputFormat: 'JPG', includeCost: true, positivePrompt: p.text };
+  if (DRY) { planned.push(out); return; }
+  const [w, h] = s.square ? [1024, 1024] : [768, 1376];
+  const task = { taskType: 'imageInference', model: MODEL, width: w, height: h, numberResults: 1, outputFormat: 'JPG', includeCost: true, positivePrompt: p.text };
   if (p.refs.length) task.inputs = { referenceImages: await Promise.all(p.refs.map(up)) };
   const [r] = await runware([task]);
   cost += Number(r.cost) || 0;
@@ -206,14 +240,22 @@ async function render(s, take) {
   console.log('ok', out);
 }
 const SETS = (arg('--set') ?? 'OP00').split(',');
-const want = (s) => SETS.includes(s.set) && (!ONLY || ONLY.includes(s.code));
+const AV = args.includes('--av');
+const DRY = args.includes('--dry');
+const planned = [];
+const want = (s) => (s.set === 'AV' ? AV && SETS.includes(s.of) : SETS.includes(s.set)) && (!ONLY || ONLY.some((o) => s.code === o || s.code.startsWith(`${o}.`)));
 const run = async (list) => {
-  const q = list.flatMap((s) => Array.from({ length: TAKES }, (_, t) => [s, t + 1]));
+  const q = list.flatMap((s) => Array.from({ length: s.edit ? 1 : TAKES }, (_, t) => [s, t + 1]));
   await Promise.all(Array.from({ length: 5 }, async () => { while (q.length) { const [s, t] = q.shift(); try { await render(s, t); } catch (e) { console.error('FAIL', s.code, String(e).slice(0, 300)); process.exitCode = 1; } } }));
 };
 // shots that keep an earlier shot's camera wait for it
-await run(SHOTS.filter((s) => want(s) && !s.prev));
-await run(SHOTS.filter((s) => want(s) && s.prev));
+// a shot that keeps an earlier shot's camera, or edits it, waits for it: run in waves by depth
+const byCode = new Map(SHOTS.map((s) => [s.code, s]));
+const depth = (s) => { const d = s.prev ?? s.dep; return d && byCode.has(d) ? 1 + depth(byCode.get(d)) : 0; };
+const todo = SHOTS.filter(want);
+for (let k = 0; todo.some((s) => depth(s) >= k); k++) await run(todo.filter((s) => depth(s) === k));
 for (const s of SHOTS) log[s.code] ??= { prompt: prompt(s).text, refs: prompt(s).refs };
-await writeFile(`${OUT}/prompts.json`, JSON.stringify(log, null, 1));
-console.log(`done, $${cost.toFixed(3)}`);
+const old = JSON.parse(await readFile(`${OUT}/prompts.json`, 'utf8').catch(() => '{}'));
+await writeFile(`${OUT}/prompts.json`, JSON.stringify({ ...old, ...log }, null, 1));
+if (DRY) console.log(planned.join('\n'), `\n${planned.length} to render, about $${(planned.length * 0.069).toFixed(2)}`);
+else console.log(`done, $${cost.toFixed(3)}`);
