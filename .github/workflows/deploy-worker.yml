@@ -18,6 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check the Cloudflare secrets
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repo secrets:$missing. Add them in Settings > Secrets and variables > Actions (token: Cloudflare dashboard > My Profile > API Tokens > 'Edit Cloudflare Workers' template; account ID: 712a78c8f01be96acf60d9033bca31e3)."
+            exit 1
+          fi
       - run: npx --yes wrangler@4 deploy --keep-vars
       - name: Copy secrets that are set
         env:
