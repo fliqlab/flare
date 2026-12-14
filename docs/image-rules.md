@@ -39,5 +39,12 @@ Rules for every base image from now on. Agreed with Sam, 14 Dec 2026.
 
 1. The opening (OP00) up to the split, Alicia only, from the live studio script and Sam's edited prompts.
    Send for approval.
-2. The other avatars (Nia, Rose) and the rest.
-3. To be agreed.
+2. The other avatars (Nia, Rose) and the rest: done Dec 14 with scripts/gen-nb.mjs (shots in scripts/nb-sets.mjs),
+   installed with scripts/install-nb.mjs. Nia and Rose versions are edits of the picked Alicia take, so each
+   shot is the same picture with only her changed. Date shots ship with the default date look; the PLATE.*
+   versions (only the restyled character's outfit in clay) are for the live swaps.
+3. To be agreed (next: move the live look, reveal and swap renders to Nano Banana 2 using the plates).
+
+## Picks
+
+art/cgi/v4/picks.json names the take used when a shot has several (default take 1).
