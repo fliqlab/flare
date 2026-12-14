@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useGame } from '../state/store';
 import { Img } from '../components/Media';
 import { config, GUY_INFO, story } from '../content';
-import { cachedLook, lookKey, renderLook } from '../live/looks';
+import { cachedLook, dressLook, lookKey } from '../live/looks';
+import { mediaUrl } from '../components/Media';
 import { audio } from '../audio/audio';
 
 const RESULT_COPY = { HIGH: 'He loves it', PASS: 'He likes it', FAIL: 'Not quite', ANY: '' } as const;
@@ -22,7 +23,7 @@ export function Reveal() {
     const t = setTimeout(() => setShowCard(true), 1400);
     if (url) useGame.getState().setLive(url);
     else if (s.settings.live && s.settings.proxyUrl) {
-      renderLook(s.settings.proxyUrl, d.id, dr.worn, config.live.revealTimeoutMs)
+      dressLook(s.settings.proxyUrl, d.id, mediaUrl(`LOOK.${d.id}`), {}, dr.worn, config.live.revealTimeoutMs)
         .then((u) => { if (alive) { setUrl(u); useGame.getState().setLive(u); audio.sfx('rare'); } })
         .catch(() => {});
     }

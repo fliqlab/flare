@@ -8,6 +8,8 @@
 //   POST /swap    { base, code, avatar, look } -> { url }   (CGI copy)
 //       A story shot after the date, with her in the look she chose: the shot's plate (or her pre-rendered
 //       shot) plus the look render. The recipe for each shot is read from <base>swaps.json on Pages.
+//   POST /dress   { from, base, slot, who, item:{name,slot,thumb}|null } -> { url }   (CGI design mode: one piece changed)
+//   POST /scene   { base, code, avatar, look, items } -> { url }   (CGI: a date scene dressed in the player's look)
 //   POST /line    { guy, cat, stars, scene, options:[a,b], examples } -> { choice, reply, thought }
 //       Writes a power-up choice and his reaction in his voice.
 //   GET  /health  -> { ok, image, text }
@@ -154,6 +156,41 @@ The picture shows only ${her}, once: no item cards, no product shots, no second 
   return { url: r.imageURL };
 }
 
+// Design mode: one piece at a time. Edit the picture on screen (from) so that only one piece of the
+// person's outfit changes; item null puts back the piece they wear in the base picture.
+const SLOT_WORDS = {
+  dress: ['outfit', 'the clothes on the body (top and bottom, everything except any jacket, bag and shoes)'],
+  shirt: ['shirt', 'the shirt or top'], pants: ['trousers', 'the trousers'], shoes: ['shoes', 'the shoes'],
+  jacket: ['jacket', 'the jacket or outer layer'], handbag: ['bag', 'the bag'],
+};
+async function dress(body, env, selfHost) {
+  const okUrl = (u) => { try { return assetOk(u, env) || lookOk(u, env) || new URL(u).hostname === selfHost; } catch { return false; } };
+  if (!okUrl(body.from) || !okUrl(body.base)) throw new Error('picture url not allowed');
+  const words = SLOT_WORDS[body.slot];
+  if (!words) throw new Error('bad slot');
+  const him = body.who === 'him';
+  const [pr, ps] = him ? ['he', 'his'] : ['she', 'her'];
+  const keep = `Keep everything else in image 1 exactly the same, pixel for pixel where possible: the same person, ${ps} face, hair, skin, body, pose and expression, every other piece ${pr} wears, the background, the room and every object in it, the light, the camera, the framing and the crop. Do not remove, add or move anything else.`;
+  let refs, prompt;
+  const it = body.item;
+  if (it) {
+    if (!assetOk(it.thumb, env)) throw new Error('item url not allowed');
+    refs = [body.from, it.thumb];
+    prompt = `${STYLE_CGI}
+Edit image 1, a full-length picture of one person. Change only ${ps} ${words[0]}: replace ${words[1]} with exactly the ${clip(it.name, 60).toLowerCase()} shown in image 2, matching its colour, material, pattern, cut and length exactly, worn naturally and fitted to ${ps} body and pose.
+${keep}
+Image 2 is only the piece of clothing, on its own: do not copy its background or show it a second time.`;
+  } else {
+    refs = [body.from, body.base];
+    prompt = `${STYLE_CGI}
+Edit image 1, a full-length picture of one person. Change only ${ps} ${words[0]}: put back ${words[1]} ${pr} wears in image 2, exactly as it looks there${body.slot === 'jacket' || body.slot === 'handbag' ? ` (if ${pr} has none in image 2, take it off)` : ''}.
+${keep}
+Image 2 is only a guide for that one piece: take nothing else from it.`;
+  }
+  const r = await runware(env, { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: 720, height: 1296, numberResults: 1, outputFormat: 'JPG', positivePrompt: prompt, inputs: { referenceImages: refs } });
+  return { url: r.imageURL };
+}
+
 // ---- studio
 const VARIANTS = ['cgi', 'photo'];
 const fails = new Map();
@@ -258,13 +295,13 @@ async function studio(path, body, env, selfHost) {
 }
 
 const recipes = new Map();
-async function swapRecipe(base) {
-  const hit = recipes.get(base);
+async function swapRecipe(base, file = 'swaps.json') {
+  const hit = recipes.get(base + file);
   if (hit && Date.now() - hit.at < 600_000) return hit.data;
-  const res = await fetch(`${base}swaps.json`);
-  if (!res.ok) throw new Error(`no swaps.json (${res.status})`);
+  const res = await fetch(`${base}${file}`);
+  if (!res.ok) throw new Error(`no ${file} (${res.status})`);
   const data = await res.json();
-  recipes.set(base, { at: Date.now(), data });
+  recipes.set(base + file, { at: Date.now(), data });
   return data;
 }
 const NAMES = { daniel: 'Daniel', theo: 'Theo', kai: 'Kai', gwen: 'Gwen', connor: 'Connor', maya: 'Maya' };
@@ -291,6 +328,31 @@ ${guys.map((g, k) => `Image ${k + 4} is ${NAMES[g]}'s character sheet, only to k
 Edit image 1: change only the clothes of the woman in it, to exactly the outfit shown in image 2 (every piece, matching colour, material and shape). Keep her face, hair, pose, size and place, and keep everything else in image 1 exactly the same: the camera, the set, the light, the mural and any other person.
 Scene: ${sw.scene}`;
   }
+  const r = await runware(env, { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: 768, height: 1376, numberResults: 1, outputFormat: 'JPG', positivePrompt: prompt.slice(0, 2900), inputs: { referenceImages: refs } });
+  return { url: r.imageURL };
+}
+
+// The date scenes, live: each scene's Nano Banana base picture has the styled person's date clothes in plain
+// grey clay; Flux dresses them in the look the player made (the final design-mode picture plus the item cards).
+// Recipes come from <base>scenes.json: { style, scenes: { code: { plate, who: 'her'|'daniel'|..., scene } } }.
+async function scene(body, env) {
+  const base = liveBase(body, env);
+  const av = AVATARS.includes(body.avatar) && body.avatar !== 'model' ? body.avatar : 'alicia';
+  if (!lookOk(body.look, env)) throw new Error('look url not allowed');
+  const recipe = await swapRecipe(base, 'scenes.json');
+  const sc = recipe.scenes?.[clip(body.code, 24)];
+  if (!sc) throw new Error('no such scene');
+  const him = sc.who !== 'her';
+  const name = him ? NAMES[sc.who] || 'the young man' : 'the young woman';
+  const [ps, pr] = him ? ['his', 'he'] : ['her', 'she'];
+  const items = (Array.isArray(body.items) ? body.items : []).slice(0, 4).map((i) => ({ name: clip(i.name, 60).toLowerCase(), slot: clip(i.slot, 12), thumb: i.thumb }));
+  const pictured = items.filter((i) => ['dress', 'shirt', 'pants', 'jacket'].includes(i.slot) && assetOk(i.thumb, env)).slice(0, 2);
+  const refs = [`${base}${sc.plate.replace('{avatar}', av)}`, body.look, ...pictured.map((i) => i.thumb)];
+  const prompt = `${recipe.style}
+Edit image 1, a finished scene: ${name}'s clothes in it are plain grey clay. Dress ${him ? 'him' : 'her'} in exactly the outfit ${pr} wears in image 2: ${items.map((i) => i.name).join(', ') || 'the outfit in image 2'}, matching every piece's colour, material, pattern and cut, fitted to ${ps} pose in image 1. No grey clay may remain.
+Keep everything else in image 1 exactly the same: ${ps} face, hair, pose and expression, every other person and what they wear, the place, the light, the camera and the framing. Take only the clothes from image 2, not its background or pose.
+Scene: ${clip(sc.scene, 400).replace(/\bAlicia\b/g, 'the young woman')}
+${pictured.map((i, k) => `Image ${k + 3} is the ${i.name} on its own, for its detail.`).join(' ')}`;
   const r = await runware(env, { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: 768, height: 1376, numberResults: 1, outputFormat: 'JPG', positivePrompt: prompt.slice(0, 2900), inputs: { referenceImages: refs } });
   return { url: r.imageURL };
 }
@@ -387,6 +449,8 @@ export default {
       if (url.pathname === '/reveal') return json(await reveal(body, env), 200, headers);
       if (url.pathname === '/look') return json(await look(body, env), 200, headers);
       if (url.pathname === '/swap') return json(await swap(body, env), 200, headers);
+      if (url.pathname === '/dress') return json(await dress(body, env, url.hostname), 200, headers);
+      if (url.pathname === '/scene') return json(await scene(body, env), 200, headers);
       if (url.pathname === '/line') return json(await line(body, env), 200, headers);
       return json({ error: 'not found' }, 404, headers);
     } catch (e) {

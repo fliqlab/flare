@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '../state/store';
 import { Backdrop, Img } from '../components/Media';
-import { Logo, Orb } from '../components/Bits';
+import { Logo, Orb, SoundButton } from '../components/Bits';
 import { GUY_INFO, powerups, SPEAKER_COLOR, type Guy, type Timeline } from '../content';
 import { Styling } from './Styling';
 import { Reveal } from './Reveal';
@@ -25,6 +25,7 @@ export function StoryScreen() {
   if (!run) return null;
   if (run.block === 'styling') return <Styling />;
   if (run.block === 'reveal') return <Reveal />;
+  if (run.block === 'dateprep') return <DatePrep />;
   if (run.block === 'split') return <Split />;
   if (run.block === 'avatar') return <AvatarScreen />;
 
@@ -55,7 +56,6 @@ export function StoryScreen() {
 /** Story mode keeps the chrome light: logo (triple-tap for dev), skip to the next choice, sound. */
 function StoryBar({ canSkip }: { canSkip: boolean }) {
   const hubOpen = useGame((s) => s.save.hubIntroDone);
-  const [muted, setMuted] = useState(audio.muted);
   const { skip, go } = useGame.getState();
   return (
     <div className="topbar story-bar">
@@ -63,7 +63,7 @@ function StoryBar({ canSkip }: { canSkip: boolean }) {
       <Logo size={18} />
       <span className="spacer" />
       {canSkip && <button className="skip-btn" onClick={skip}>Skip ››</button>}
-      <button className="icon-btn" onClick={() => { audio.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? '🔇' : '♪'}</button>
+      <SoundButton />
     </div>
   );
 }
@@ -187,6 +187,16 @@ function HubTutorial() {
         <div className="dots">{steps.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
         <button className="btn primary wide" onClick={() => (i + 1 < steps.length ? setI(i + 1) : close())}>{i + 1 < steps.length ? 'Next' : 'Got it'}</button>
       </div>
+    </div>
+  );
+}
+
+/** While the date scenes are made with her (or his) new look: a slow, glowing, moving nebula and one line. */
+function DatePrep() {
+  return (
+    <div className="screen date-prep" role="status" aria-live="polite">
+      <div className="nebula"><span className="n1" /><span className="n2" /><span className="n3" /><span className="n4" /></div>
+      <p className="prep-text">Getting your date ready</p>
     </div>
   );
 }

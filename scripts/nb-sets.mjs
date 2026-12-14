@@ -289,11 +289,21 @@ export function define({ shot, set }) {
 
   // ---- PLATES: the post-date shots with her date outfit in clay, for the live swaps of the player's look
   set('PLATES');
-  for (const c of ['T01.3.1', 'T01.4.1', 'T01.4.3']) {
-    shot(`PLATE.${c}.alicia`, {
-      dep: `${c}.alicia`, edit: { refs: [`art/cgi/v4/${c}.alicia.1.jpg`], notes: 'Image 1 is the finished shot.' },
-      shot: 'Edit image 1: replace the young woman\'s clothes, bag and shoes with a plain sleeveless fitted midi dress and simple heels sculpted from smooth matte light-grey clay: one flat uniform grey, no fabric texture, no pattern, no colour, no shine, exactly like an unpainted plaster statue of the clothes. Only the clothes are clay: her face, skin, hair and hands stay fully real and in natural colour. Keep everything else in image 1 exactly the same: the camera, her pose, every other person, the place and the light.',
+  const CLAY = 'sculpted from smooth matte light-grey clay: one flat uniform grey, no fabric texture, no pattern, no colour, no shine, exactly like an unpainted plaster statue of the clothes';
+  const KEEP = 'Keep everything else in image 1 exactly the same: the camera, the pose, every other person and what they wear, the place and the light.';
+  for (const c of ['T01.3.1', 'T01.4.1', 'T01.4.3']) for (const av of ['alicia', 'nia', 'rose']) {
+    shot(`PLATE.${c}.${av}`, {
+      dep: `${c}.${av}`, edit: { refs: [`art/cgi/v4/${c}.${av}.1.jpg`], notes: 'Image 1 is the finished shot.' },
+      shot: `Edit image 1: replace the young woman's clothes, bag and shoes with a plain sleeveless fitted midi dress and simple heels ${CLAY}. Only the clothes are clay: her face, skin, hair and hands stay fully real and in natural colour. ${KEEP}`,
     });
+  }
+  // D01: the player styles Daniel, so his clothes are the clay ones (hers stay real)
+  const DAN_CLAY = `replace Daniel's clothes and shoes (the young man's) with a plain long-sleeved crewneck top, plain straight trousers and simple shoes ${CLAY}. Only his clothes are clay: his face, skin and hands stay fully real and in natural colour, and his short hair stays exactly as in image 1, jet black and glossy, never grey or white`;
+  for (const c of ['D01.2.5', 'D01.2.6', 'D01.4.3']) {
+    shot(`PLATE.${c}`, { dep: c, edit: { refs: [`art/cgi/v4/${c}.1.jpg`], notes: 'Image 1 is the finished shot.' }, shot: `Edit image 1: ${DAN_CLAY}. ${KEEP}` });
+  }
+  for (const c of ['D01.3.2', 'D01.4.1']) for (const av of ['alicia', 'nia', 'rose']) {
+    shot(`PLATE.${c}.${av}`, { dep: `${c}.${av}`, edit: { refs: [`art/cgi/v4/${c}.${av}.1.jpg`], notes: 'Image 1 is the finished shot.' }, shot: `Edit image 1: ${DAN_CLAY}. The young woman's clothes stay exactly as they are, fully real. ${KEEP}` });
   }
 
   // ---- EXTRA: establishing shots, portraits, the split, the title, the tutorial model

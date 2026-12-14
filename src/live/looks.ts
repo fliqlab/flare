@@ -1,7 +1,8 @@
 // Live look renders for the styling screen: the character stays in the venue, only the clothes change.
 // Renders are cached by look (in memory and localStorage), so trying a combination again is instant.
-import { itemById, story, type Slot } from '../content';
-import { liveLook, liveReveal, liveSwap } from './ai';
+import { itemById, story, type Item, type Slot } from '../content';
+import { liveDress, liveLook, liveReveal, liveScene } from './ai';
+import { mediaUrl } from '../components/Media';
 import { avatarOf, avatarsOn, AVATARS } from '../game/avatar';
 import { storageKey } from '../variant';
 
@@ -53,19 +54,48 @@ export function renderLook(proxy: string, dateId: string, worn: Partial<Record<S
   return inflight.get(key)!;
 }
 
+const abs = (u: string) => new URL(u, window.location.href).href;
+const loaded = (url: string) => new Promise<string>((ok, bad) => { const im = new Image(); im.onload = () => ok(url); im.onerror = bad; im.src = url; });
+
+/** Design mode: edit the picture on screen one piece at a time, from the look it shows (`fromWorn`) to the
+ *  look picked (`toWorn`). Each step changes only one piece, so the place and everything else stay. */
+export async function dressLook(proxy: string, dateId: string, fromUrl: string, fromWorn: Partial<Record<Slot, string>>, toWorn: Partial<Record<Slot, string>>, timeoutMs: number): Promise<string> {
+  const d = story.dates[dateId];
+  const person = personOf(dateId);
+  const base = abs(mediaUrl(`LOOK.${dateId}`));
+  let url = fromUrl; const worn = { ...fromWorn };
+  for (const slot of d.slots) {
+    if ((worn[slot] ?? null) === (toWorn[slot] ?? null)) continue;
+    worn[slot] = toWorn[slot];
+    const key = lookKey(dateId, worn);
+    const hit = cache.get(key);
+    if (hit) { url = hit; continue; }
+    const id = toWorn[slot];
+    let p = inflight.get(key);
+    if (!p) {
+      p = liveDress({ proxy, from: abs(url), base, slot, item: id ? itemById.get(id)! : null, who: d.who === 'HER' ? 'her' : 'him', person, timeoutMs })
+        .then(loaded)
+        .then((u) => { cache.set(key, u); saveCache(); return u; })
+        .finally(() => inflight.delete(key));
+      inflight.set(key, p);
+    }
+    url = await p;
+  }
+  return url;
+}
+
 /** A cached render that no longer loads (Runware URLs expire): drop it. */
 export function forgetLook(key: string) { if (cache.delete(key)) saveCache(); }
 
-// ---- CGI copy: the shots after a date, with her in the look the player chose (worker /swap)
-const swapCache = new Map<string, Promise<string>>();
-/** Start (or reuse) the live render of a post-date shot. Resolves once the image has loaded. */
-export function swapShot(proxy: string, code: string, look: string, timeoutMs: number): Promise<string> {
+// ---- CGI copy: the date scenes with the look the player made (worker /scene)
+const sceneCache = new Map<string, Promise<string>>();
+/** Start (or reuse) the live render of a date scene. Resolves once the image has loaded. */
+export function sceneShot(proxy: string, code: string, look: string, items: Item[], timeoutMs: number): Promise<string> {
   const key = `${code}|${avatarOf()}|${look}`;
-  if (!swapCache.has(key)) {
-    const p = liveSwap({ proxy, code, avatar: avatarOf(), look, timeoutMs })
-      .then((url) => new Promise<string>((ok, bad) => { const im = new Image(); im.onload = () => ok(url); im.onerror = bad; im.src = url; }));
-    p.catch(() => swapCache.delete(key));
-    swapCache.set(key, p);
+  if (!sceneCache.has(key)) {
+    const p = liveScene({ proxy, code, avatar: avatarOf(), look, items, timeoutMs }).then(loaded);
+    p.catch(() => sceneCache.delete(key));
+    sceneCache.set(key, p);
   }
-  return swapCache.get(key)!;
+  return sceneCache.get(key)!;
 }

@@ -4,7 +4,7 @@ import { mediaUrl } from '../components/Media';
 import { ItemCard, Gem, Logo } from '../components/Bits';
 import { config, items, SLOT_LABEL, story, type Slot } from '../content';
 import { itemHints } from '../game/scoring';
-import { cachedLook, forgetLook, lookKey, renderLook } from '../live/looks';
+import { cachedLook, dressLook, forgetLook, lookKey } from '../live/looks';
 import { audio } from '../audio/audio';
 import { ART } from '../variant';
 
@@ -36,26 +36,36 @@ export function Styling() {
   const filled = d.slots.every((sl) => dr.worn[sl]);
   const live = s.settings.live && !!s.settings.proxyUrl;
 
-  // the picture of her (or him): the latest live render of this exact look, else the last one, else the base
+  // The picture on screen is edited one piece at a time: each pick changes only that piece of what is shown,
+  // so the place, the pose and the rest of the outfit stay as they are. Each look is cached.
   const key = lookKey(d.id, dr.worn);
-  const [shown, setShown] = useState<string>(() => cachedLook(key) ?? mediaUrl(`LOOK.${d.id}`));
+  const [shown, setShown] = useState<{ url: string; worn: Partial<Record<Slot, string>> }>(() => {
+    const hit = cachedLook(key);
+    return hit ? { url: hit, worn: { ...dr.worn } } : { url: mediaUrl(`LOOK.${d.id}`), worn: {} };
+  });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const latest = useRef(key);
   useEffect(() => {
     latest.current = key;
     const hit = cachedLook(key);
-    if (hit) { setShown(hit); setBusy(false); return; }
-    if (!Object.values(dr.worn).some(Boolean)) { setShown(mediaUrl(`LOOK.${d.id}`)); setBusy(false); return; }
+    if (hit) { setShown({ url: hit, worn: { ...dr.worn } }); setBusy(false); return; }
+    if (!Object.values(dr.worn).some(Boolean)) { setShown({ url: mediaUrl(`LOOK.${d.id}`), worn: {} }); setBusy(false); return; }
     if (!live) { setFailed(true); return; }
     setBusy(true);
+    const from = shown;
     const t = setTimeout(() => {
-      renderLook(s.settings.proxyUrl, d.id, dr.worn, config.live.revealTimeoutMs)
-        .then((url) => { if (latest.current === key) { setShown(url); setBusy(false); setFailed(false); audio.sfx('common'); } })
+      dressLook(s.settings.proxyUrl, d.id, from.url, from.worn, dr.worn, config.live.revealTimeoutMs)
+        .then((url) => { if (latest.current === key) { setShown({ url, worn: { ...dr.worn } }); setBusy(false); setFailed(false); audio.sfx('common'); } })
         .catch(() => { if (latest.current === key) { setBusy(false); setFailed(true); } });
-    }, 700);
+    }, 450);
     return () => clearTimeout(t);
   }, [key, live]);
+
+  // the drawer closes on its own after a pick (slides down and fades), so the look can be seen
+  const [closing, setClosing] = useState(false);
+  const closeDrawer = () => { if (!open || closing) return; setClosing(true); setTimeout(() => { setOpen(null); setClosing(false); }, 380); };
+  const toggleSlot = (sl: Slot) => { if (closing) return; setOpen(open === sl ? null : sl); };
 
   const owned = useMemo(() => (open ? items.filter((i) => s.owned[i.id] && i.for === forWho && i.slot === open)
     .sort((a, b) => ['legendary', 'rare', 'common', 'basic'].indexOf(a.rarity) - ['legendary', 'rare', 'common', 'basic'].indexOf(b.rarity)) : []), [open, s.owned]);
@@ -67,8 +77,7 @@ export function Styling() {
   return (
     <div className="screen styling2">
       <div className="look-stage">
-        <img key={shown} className="look-img" src={shown} alt="" onError={() => { forgetLook(key); setShown(mediaUrl(`LOOK.${d.id}`)); }} />
-        {busy && <div className="look-busy"><span className="spinner" /></div>}
+        <img key={shown.url} className="look-img" src={shown.url} alt="" onError={() => { forgetLook(key); setShown({ url: mediaUrl(`LOOK.${d.id}`), worn: {} }); }} />
         {/* without live renders, the pieces she has on show beside her */}
         {failed && !busy && worn.length > 0 && (
           <div className="look-chips">{worn.map((id) => <img key={id} src={mediaUrl(`ITEM.${id}`)} alt="" />)}</div>
@@ -80,17 +89,21 @@ export function Styling() {
         <span className="spacer" />
         <span className="pill"><Gem /> {s.wallet.gems.toLocaleString()}</span>
       </div>
-      <div className="date-head">
-        <h2>{DATE_TITLE[d.id] ?? 'Style the date'}</h2>
-        <p>{d.brief}</p>
+      {/* the brief sits at the bottom, over the slots, and fades away while a drawer is open */}
+      <div className={`date-foot ${open && !closing ? 'hide' : ''}`}>
+        {tipNow && <div className="coach" key={tip}>{tipNow}</div>}
+        <div className="date-head">
+          <h2>{DATE_TITLE[d.id] ?? 'Style the date'}</h2>
+          <p>{d.brief}</p>
+        </div>
       </div>
-      {tipNow && <div className="coach" key={tip}>{tipNow}</div>}
+      {busy && <div className="look-progress" role="status" aria-label="Making the new look"><span /></div>}
 
       {open && (
-        <div className="drawer" key={open}>
+        <div className={`drawer ${closing ? 'closing' : ''}`} key={open}>
           <div className="drawer-head">
             <b>{SLOT_LABEL[open]}</b>
-            <button className="icon-btn" onClick={() => setOpen(null)} aria-label="Close">✕</button>
+            <button className="icon-btn" onClick={closeDrawer} aria-label="Close">✕</button>
           </div>
           <div className="scroll drawer-grid">
             <div className="grid3">
@@ -105,7 +118,7 @@ export function Styling() {
                 const h = d.guy ? itemHints(d, it.id) : undefined;
                 return (
                   <ItemCard key={it.id} item={it} on={on} out={ch === 0} hints={h && h.taste ? { taste: true, setting: false, boost: false } : undefined}
-                    onClick={() => { if (ch === 0) { useGame.getState().toast('This piece needs a rest'); return; } audio.sfx('tap'); wear(open, on ? null : it.id); }} />
+                    onClick={() => { if (ch === 0) { useGame.getState().toast('This piece needs a rest'); return; } audio.sfx('tap'); wear(open, on ? null : it.id); closeDrawer(); }} />
                 );
               })}
             </div>
@@ -117,7 +130,7 @@ export function Styling() {
         {d.slots.map((sl) => {
           const id = dr.worn[sl];
           return (
-            <button key={sl} className={`slot-btn ${open === sl ? 'on' : ''} ${id ? 'filled' : ''}`} onClick={() => { audio.sfx('tap'); setOpen(open === sl ? null : sl); }} aria-label={SLOT_LABEL[sl]}>
+            <button key={sl} className={`slot-btn ${open === sl ? 'on' : ''} ${id ? 'filled' : ''}`} onClick={() => { audio.sfx('tap'); toggleSlot(sl); }} aria-label={SLOT_LABEL[sl]}>
               {id ? <img src={mediaUrl(`ITEM.${id}`)} alt="" /> : <span className="ic">{(forWho === 'him' && HIS_ICON[sl]) || SLOT_ICON[sl]}</span>}
             </button>
           );

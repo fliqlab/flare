@@ -1,0 +1,65 @@
+{
+ "style": "Polished real-time 3D game CGI, Unreal Engine 5 style render from a premium otome romance game, not a photograph: handsome K-pop idol looks, smooth skin with soft subsurface scattering, silky strand-rendered hair, eyes of natural size and shape with realistic irises, soft relaxed eyelids and small gentle catchlights (never glowing, never wide or staring), soft cinematic lighting with a gentle rim light and light bloom, gentle aurora green and violet accents in the light, shallow depth of field, intimate visual novel framing. Anatomy: natural adult proportions; both eyes the same size and shape, level, and looking the same way, with irises in deep natural colours that never glow; hands only in frame when the moment needs them, and then each hand has exactly five fingers in a relaxed, natural pose. No text, no captions, no logos, no watermark.",
+ "scenes": {
+  "D01.2.5": {
+   "plate": "PLATE.D01.2.5.jpg",
+   "who": "daniel",
+   "scene": "Medium full-length shot of exactly one person, Daniel, eighteen, standing alone at the bottom of the dorm stairwell, standing up straighter, surprised and pleased with how he looks, glancing down at his own outfit and then up at the camera. No mirror and no reflection of him in the shot."
+  },
+  "D01.2.6": {
+   "plate": "PLATE.D01.2.6.jpg",
+   "who": "daniel",
+   "scene": "The same shot as image 1: Daniel tugs at his collar, smiling warmly at the camera."
+  },
+  "D01.3.2": {
+   "plate": "PLATE.D01.3.2.{avatar}.jpg",
+   "who": "daniel",
+   "scene": "Medium two-shot on the dance floor: Daniel, eighteen, dances badly and doesn't care, arms flung out, grinning; Beside him Alicia, eighteen, laughs with her hand over her mouth."
+  },
+  "D01.4.1": {
+   "plate": "PLATE.D01.4.1.{avatar}.jpg",
+   "who": "daniel",
+   "scene": "A slow song starts and couples pair off in the soft string light. Daniel and Alicia, both eighteen, stand awkwardly side by side at the edge of the dance floor, not quite looking at each other, full length."
+  },
+  "D01.4.3": {
+   "plate": "PLATE.D01.4.3.jpg",
+   "who": "daniel",
+   "scene": "Close-up of Daniel, eighteen, looking at the camera, puzzled and concerned. String lights blurred behind him."
+  },
+  "T01.3.1": {
+   "plate": "PLATE.T01.3.1.{avatar}.jpg",
+   "who": "her",
+   "scene": "Medium two-shot in the worn leather corner booth of the small dim bar: Alicia on the left and Theo on the right sit angled toward each other, drinks on the table, candles in jars, a record playing behind the bar. A faint smudge of green paint on Theo's knuckle."
+  },
+  "T01.4.1": {
+   "plate": "PLATE.T01.4.1.{avatar}.jpg",
+   "who": "her",
+   "scene": "Wide shot of an empty Bushwick street at 1 a.m., wet asphalt reflecting the streetlights. On a huge brick wall, a half-finished mural of Alicia's face glows in green light; a hooded figure in a dark hoodie stands at the top of a ladder against the wall with a spray can, face hidden. In the foreground Alicia walks home alone along the pavement, seen from behind in three-quarter view."
+  },
+  "T01.4.3": {
+   "plate": "PLATE.T01.4.3.{avatar}.jpg",
+   "who": "her",
+   "scene": "Wide shot of the empty street at 1 a.m.: in the foreground Alicia stands alone on the wet pavement, seen from behind, facing the huge glowing green mural of her own face on the brick wall; In the distance Theo, in a dark hoodie, runs off into the dark, laughing, seen from behind, the ladder rocking behind him."
+  },
+  "K01.2.2": {
+   "plate": "PLATE.K01.2.2.{avatar}.jpg",
+   "who": "her",
+   "scene": "Over-the-shoulder shot from behind Alicia, who stands at the foot of a glass staircase with her back to the camera (her face is not visible). At the top of the staircase Kai, in a midnight-blue tuxedo, stands beside an older donor; he has stopped mid-sentence and stares down at her, quietly undone."
+  },
+  "K01.3.1": {
+   "plate": "PLATE.K01.3.1.{avatar}.jpg",
+   "who": "her",
+   "scene": "Wide shot of the grand rooftop gala: Kai stands by the bar in a midnight-blue tuxedo, turning as Alicia walks up to him; she is on the left, seen in three-quarter view from the side, full length. Round candlelit tables, a string quartet and elegant donors in black tie around them, a huge screen on one wall showing slow footage of the sun."
+  },
+  "K01.4.1": {
+   "plate": "PLATE.K01.4.1.{avatar}.jpg",
+   "who": "her",
+   "scene": "Medium two-shot on the quiet glass balcony: Alicia stands at the glass railing on the left, turned toward Kai. Kai, on the right in a midnight-blue tuxedo with his bow tie loosened, leans on the railing and stares at her, searching her face. The city lights far below."
+  },
+  "K01.4.2": {
+   "plate": "PLATE.K01.4.2.{avatar}.jpg",
+   "who": "her",
+   "scene": "Alicia stands in the foreground of the glass balcony with her back to the camera (her face is not visible), full length. Beyond her, Kai in a midnight-blue tuxedo walks away through the glass doors into the golden ballroom without looking back, seen from behind."
+  }
+ }
+}

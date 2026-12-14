@@ -23,7 +23,7 @@ export interface Run {
   date: DateRun | null;
   lastDate: { date: Node; result: Node | null } | null;
   fx: { name: string; key: number } | null;
-  block: null | 'avatar' | 'styling' | 'reveal' | 'pull' | 'memory' | 'split' | 'tutorial' | 'place' | 'timeline' | 'memcard';
+  block: null | 'avatar' | 'styling' | 'reveal' | 'dateprep' | 'pull' | 'memory' | 'split' | 'tutorial' | 'place' | 'timeline' | 'memcard';
   place: { code: string | null; name: string } | null;
   timelineCard: Timeline | null;
   skipping: boolean;

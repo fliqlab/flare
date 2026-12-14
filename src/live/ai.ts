@@ -3,7 +3,7 @@
 import type { Guy, Item, PUCat } from '../content';
 import { ART } from '../variant';
 
-export interface CallLog { kind: 'reveal' | 'line' | 'health' | 'look' | 'swap'; ok: boolean; ms: number; detail: string; at: number }
+export interface CallLog { kind: 'reveal' | 'line' | 'health' | 'look' | 'swap' | 'dress' | 'scene'; ok: boolean; ms: number; detail: string; at: number }
 export const callLog: CallLog[] = [];
 const log = (e: CallLog) => { callLog.unshift(e); callLog.length = Math.min(callLog.length, 30); };
 
@@ -74,4 +74,18 @@ export async function liveLook(r: { proxy: string; avatar: string; rest: string;
 export async function liveSwap(r: { proxy: string; code: string; avatar: string; look: string; timeoutMs: number }): Promise<string> {
   const body = { base: publicUrl('live/'), code: r.code, avatar: r.avatar, look: r.look };
   return (await post<{ url: string }>(r.proxy, '/swap', body, r.timeoutMs, 'swap')).url;
+}
+
+/** CGI copy, design mode: change one piece of what the person in the picture wears (item null: back to the
+ *  piece they had on in the base picture). Everything else in the picture stays. */
+export async function liveDress(r: { proxy: string; from: string; base: string; slot: string; item: Item | null; who: 'her' | 'him'; person: string; timeoutMs: number }): Promise<string> {
+  const body = { from: r.from, base: r.base, slot: r.slot, who: r.who, person: r.person, item: r.item ? { name: r.item.name, slot: r.item.slot, thumb: publicUrl(`live/items/${r.item.id}.jpg`) } : null };
+  return (await post<{ url: string }>(r.proxy, '/dress', body, r.timeoutMs, 'dress')).url;
+}
+
+/** CGI copy: a date scene with the styled person in the chosen look. The scene's base picture (the person's
+ *  date clothes in plain clay) is dressed in the pieces picked, using the final look as the guide. */
+export async function liveScene(r: { proxy: string; code: string; avatar: string; look: string; items: Item[]; timeoutMs: number }): Promise<string> {
+  const body = { base: publicUrl('live/'), code: r.code, avatar: r.avatar, look: r.look, items: r.items.map((i) => ({ name: i.name, slot: i.slot, thumb: publicUrl(`live/items/${i.id}.jpg`) })) };
+  return (await post<{ url: string }>(r.proxy, '/scene', body, r.timeoutMs, 'scene')).url;
 }

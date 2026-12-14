@@ -150,22 +150,22 @@ shot('PLATE.REVEAL.K01.alicia', {
   light: 'Night: warm golden candlelight and the city lights through the glass walls.',
 });
 shot('PLATE.K01.3.1.alicia', {
-  loc: 'VELLISTRA_ROOFTOP', who: [her, { id: 'kai', face: true }],
+  av: true, loc: 'VELLISTRA_ROOFTOP', who: [her, { id: 'kai', face: true }],
   shot: `Wide shot of the grand rooftop gala: Kai stands by the bar in a midnight-blue tuxedo, turning as Alicia walks up to him; she is on the left, seen in three-quarter view from the side, full length; ${CLAY_LOOK}. Round candlelit tables, a string quartet and elegant donors in black tie around them, a huge screen on one wall showing slow footage of the sun.`,
   light: 'Night: golden candlelight, the Manhattan skyline through the glass walls.',
 });
 shot('PLATE.K01.2.2.alicia', {
-  loc: 'VELLISTRA_ROOFTOP', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: true }],
+  av: true, loc: 'VELLISTRA_ROOFTOP', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: true }],
   shot: `Over-the-shoulder shot from behind Alicia, who stands at the foot of a glass staircase with her back to the camera (her face is not visible); ${CLAY_LOOK}. At the top of the staircase Kai, in a midnight-blue tuxedo, stands beside an older donor; he has stopped mid-sentence and stares down at her, quietly undone.`,
   light: 'Night: golden ballroom light.',
 });
 shot('PLATE.K01.4.1.alicia', {
-  loc: 'VELLISTRA_BALCONY', who: [her, { id: 'kai', face: true }],
+  av: true, loc: 'VELLISTRA_BALCONY', who: [her, { id: 'kai', face: true }],
   shot: `Medium two-shot on the quiet glass balcony: Alicia stands at the glass railing on the left, turned toward Kai, ${CLAY_LOOK}. Kai, on the right in a midnight-blue tuxedo with his bow tie loosened, leans on the railing and stares at her, searching her face. The city lights far below.`,
   light: 'Night: cool city light and warm party light spilling from the glass doors.',
 });
 shot('PLATE.K01.4.2.alicia', {
-  loc: 'VELLISTRA_BALCONY', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: false }],
+  av: true, loc: 'VELLISTRA_BALCONY', who: [{ id: 'alicia', face: false, clay: true }, { id: 'kai', face: false }],
   shot: `Alicia stands in the foreground of the glass balcony with her back to the camera (her face is not visible), full length, ${CLAY_LOOK}. Beyond her, Kai in a midnight-blue tuxedo walks away through the glass doors into the golden ballroom without looking back, seen from behind.`,
   light: 'Night: golden light through the doors, the city lights below.',
 });

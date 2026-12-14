@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { isWomansName, loadNames, NAME_PICKS } from '../game/names';
 import { useGame } from '../state/store';
 import { mediaUrl } from '../components/Media';
 import { Gem, Logo } from '../components/Bits';
@@ -12,7 +13,10 @@ export function AvatarScreen({ edit = false }: { edit?: boolean }) {
   const { pickAvatar, changeAvatar, set } = useGame.getState();
   const [av, setAv] = useState(save.avatar ?? 'alicia');
   const [step, setStep] = useState<'look' | 'name'>('look');
-  const [name, setName] = useState(save.name || 'Alicia');
+  // blank by default (in the story); left blank, she is Alicia
+  const [name, setName] = useState(edit && save.name !== 'Alicia' ? save.name : '');
+  const [bad, setBad] = useState(false);
+  useEffect(() => { if (step === 'name') void loadNames(); }, [step]);
   const a = AVATARS.find((x) => x.id === av)!;
   const costs = edit && av !== save.avatar;
   const hero = <div className="look-stage"><img key={av} className="look-img" src={mediaUrl(`AVATAR.${av}`)} alt="" style={step === 'name' ? { animation: 'none' } : undefined} /></div>;
@@ -27,14 +31,24 @@ export function AvatarScreen({ edit = false }: { edit?: boolean }) {
   );
 
   if (step === 'name') {
-    const done = () => { audio.sfx('rare'); if (edit) changeAvatar(av, name); else pickAvatar(av, name); };
+    const done = async (n = name) => {
+      if (!(await isWomansName(n))) { setBad(true); audio.sfx('tap'); return; }
+      audio.sfx('rare');
+      const nm = n.trim() ? n.trim().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase()) : 'Alicia';
+      if (edit) changeAvatar(av, nm); else pickAvatar(av, nm);
+    };
     return (
       <div className={`screen styling2 ${edit ? 'overlay-screen' : ''}`}>
         {hero}{bar}
-        <form className="name-card" onSubmit={(e) => { e.preventDefault(); done(); }}>
+        <form className="name-card" onSubmit={(e) => { e.preventDefault(); void done(); }}>
           <h2>What should I call you?</h2>
-          <p className="fine">Change it any time. It's free.</p>
-          <input maxLength={16} value={name} onChange={(e) => setName(e.target.value.replace(/[^\p{L}\p{M}' -]/gu, ''))} autoComplete="off" spellCheck={false} autoFocus />
+          <p className="fine">Change it any time. It's free. Leave it blank to be Alicia.</p>
+          <input maxLength={16} value={name} placeholder="Alicia" className={bad ? 'bad' : ''}
+            onChange={(e) => { setBad(false); setName(e.target.value.replace(/[^\p{L}\p{M}' -]/gu, '')); }} autoComplete="off" spellCheck={false} autoFocus />
+          {bad && <p className="name-bad">Please choose a different name.</p>}
+          <div className="name-picks">
+            {NAME_PICKS.map((n) => <button type="button" key={n} className="name-pick" onClick={() => { audio.sfx('tap'); setBad(false); setName(n); }}>{n}</button>)}
+          </div>
           <button className="btn primary wide" type="submit">
             {costs ? <>That's me · <Gem size={14} /> {AVATAR_PRICE}</> : "That's me"}
           </button>

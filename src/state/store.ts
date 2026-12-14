@@ -12,7 +12,7 @@ import { liveLine } from '../live/ai';
 import { bark, type BarkTrigger } from '../game/barks';
 import { createRun, currentRunId, deleteRun as dropRun, loadRunSave, saveKey, setCurrentRun, updateRun } from './runs';
 import { AVATAR_PRICE, avatarsOn, setAvatar } from '../game/avatar';
-import { swapShot } from '../live/looks';
+import { sceneShot } from '../live/looks';
 import liveShots from '../../content/cgi/live-shots.json';
 
 /** CGI copy: shots after a date that show her in the look the player chose (rendered live, per-avatar fallback). */
@@ -215,13 +215,14 @@ export const useGame = create<State>((set, get) => {
     }
   };
 
-  /** The live render of a post-date shot with her chosen look, when there is one to make. */
+  /** The live render of a date scene with the look the player made, when there is one to make. */
   const liveSwapFor = (code: string, run = get().save.run): Promise<string> | null => {
     const s = get().save;
     const dr = run?.date;
     if (!avatarsOn || !dr?.liveUrl || !dr.score || dr.score.result === 'FAIL' || !s.settings.live || !s.settings.proxyUrl) return null;
     if (!LIVE_SHOTS[dr.id]?.includes(code)) return null;
-    return swapShot(s.settings.proxyUrl, code, dr.liveUrl, config.live.revealTimeoutMs * 2);
+    const items = Object.values(dr.worn).filter(Boolean).map((id) => itemById.get(id!)!).filter(Boolean);
+    return sceneShot(s.settings.proxyUrl, code, dr.liveUrl, items, config.live.revealTimeoutMs * 2);
   };
 
   const advance = () => {
@@ -558,10 +559,17 @@ export const useGame = create<State>((set, get) => {
         });
         if (sc.result === 'FAIL') audio.sfx('fail');
       }
-      patchRun((r) => ({ ...r, block: null }));
-      // start her post-date shots now, so they are ready when the story gets there
-      for (const code of LIVE_SHOTS[d.id] ?? []) liveSwapFor(code)?.catch(() => {});
-      advance();
+      // the date scenes with the player's look: made now, behind the "Getting your date ready" screen,
+      // so they are all there when the story reaches them (or the pre-built ones show, if they fail)
+      const jobs = (LIVE_SHOTS[d.id] ?? []).map((code) => liveSwapFor(code)).filter(Boolean) as Promise<string>[];
+      if (!jobs.length) { patchRun((r) => ({ ...r, block: null })); advance(); return; }
+      patchRun((r) => ({ ...r, block: 'dateprep' }));
+      const wait = new Promise((ok) => setTimeout(ok, config.live.revealTimeoutMs * 2 + 2000));
+      void Promise.race([Promise.allSettled(jobs), wait]).then(() => {
+        if (get().save.run?.block !== 'dateprep') return;
+        patchRun((r) => ({ ...r, block: null }));
+        advance();
+      });
     },
 
     storyPull: () => {

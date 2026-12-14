@@ -44,7 +44,6 @@ export function Logo({ size = 26 }: { size?: number }) {
 export function TopBar({ back, title, children }: { back?: () => void; title?: string; children?: ReactNode }) {
   const s = useGame((x) => x.save);
   const set = useGame((x) => x.set);
-  const [muted, setMuted] = useState(audio.muted);
   return (
     <div className="topbar">
       {back ? <button className="back-btn" onClick={() => { audio.sfx('tap'); back(); }}>‹ {title ?? 'Back'}</button> : <Logo />}
@@ -52,7 +51,7 @@ export function TopBar({ back, title, children }: { back?: () => void; title?: s
       <span className="spacer" />
       <button className="pill" onClick={() => set({ storeOpen: true })}><Coin /> {s.wallet.coins.toLocaleString()}</button>
       <button className="pill" onClick={() => set({ storeOpen: true })}><Gem /> {s.wallet.gems.toLocaleString()} <span className="plus">+</span></button>
-      <button className="icon-btn" onClick={() => { audio.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? '🔇' : '♪'}</button>
+      <SoundButton />
     </div>
   );
 }
@@ -156,4 +155,18 @@ export function StabPop() {
       {!pop.big && <div className="delta" style={{ color: drop ? 'var(--danger)' : 'var(--ok)' }}>{delta > 0 ? '+' : ''}{delta}</div>}
     </div>
   );
+}
+
+/** Sound on/off: a thin white line speaker, with sound waves when on and a slash through it when off. */
+export function SoundIcon({ off, size = 20 }: { off: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+      {off ? <path d="M3 3l18 18" /> : <><path d="M15.5 9.2a4 4 0 0 1 0 5.6" /><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8" /></>}
+    </svg>
+  );
+}
+export function SoundButton() {
+  const [muted, setMuted] = useState(audio.muted);
+  return <button className="icon-btn sound-btn" onClick={() => { audio.setMuted(!muted); setMuted(!muted); }} aria-label={muted ? 'Unmute' : 'Mute'}><SoundIcon off={muted} /></button>;
 }
