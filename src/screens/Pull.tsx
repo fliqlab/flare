@@ -8,44 +8,63 @@ import { audio } from '../audio/audio';
 
 const best = (its: Item[]) => (its.some((i) => i.rarity === 'legendary') ? 'legendary' : its.some((i) => i.rarity === 'rare') ? 'rare' : 'common');
 
-/** Aurora chest pull: the glow hints at rarity, tap to open, the card flips, then the memory plays. */
+const SPARKS = Array.from({ length: 28 }, (_, k) => ({ a: (k * 137.5) % 360, d: 120 + ((k * 53) % 140), s: 4 + (k % 4) * 2, c: ['#7dffc4', '#b48cff', '#ff8fc8', '#ffc478', '#ffffff'][k % 5], t: 0.55 + ((k * 7) % 5) * 0.08 }));
+
+/** A pull: a designer box in a flaring, pulsing light ("Free gift" or "New design"), tap to reveal, a burst
+ *  of light and colour, then the pieces and their memories. */
 export function PullOverlay() {
   const ps = useGame((s) => s.pullShow);
   const gems = useGame((s) => s.save.wallet.gems);
   const run = useGame((s) => s.save.run);
   const { openChest, closePull, rerollPull, say } = useGame.getState();
-  const [phase, setPhaseRaw] = useState<'closed' | 'opening' | 'open'>('closed');
+  const [phase, setPhaseRaw] = useState<'ready' | 'burst' | 'open'>('ready');
   const [idx, setIdx] = useState(0);
+  const [tapped, setTapped] = useState(false);
   // the overlay stays mounted between pulls: reset as soon as a new pull arrives, not one effect later
   const sig = `${ps?.source}|${ps?.items.map((i) => i.id).join()}`;
   const [seenSig, setSeenSig] = useState(sig);
-  if (sig !== seenSig) { setSeenSig(sig); setIdx(0); setPhaseRaw(ps?.items.length ? 'opening' : 'closed'); }
+  if (sig !== seenSig) { setSeenSig(sig); setIdx(0); if (!tapped) setPhaseRaw('ready'); }
   const setPhase = setPhaseRaw;
   const tier = ps && ps.items.length ? best(ps.items) : 'common';
 
+  const burst = () => {
+    setPhase('burst');
+    audio.sfx('chest');
+    setTimeout(() => { setPhase('open'); setTapped(false); const t = best(useGame.getState().pullShow?.items ?? []); audio.sfx(t); say(t); }, 1100);
+  };
   useEffect(() => {
     if (!ps) return;
     setIdx(0);
-    if (ps.source === 'story' && !ps.items.length) { setPhase('closed'); say('freePull'); return; }
-    setPhase('opening');
-    audio.sfx('chest');
-    const t = setTimeout(() => { setPhase('open'); audio.sfx(best(ps.items)); say(best(ps.items)); }, 1300);
-    return () => clearTimeout(t);
+    if (ps.source === 'story' && !ps.items.length) { if (!tapped) { setPhase('ready'); say('freePull'); } return; }
+    // the story's free draw: the pieces arrive after the tap, so the burst follows straight on
+    if (tapped && ps.items.length) burst();
   }, [ps?.items.map((i) => i.id).join(), ps?.source]);
 
   if (!ps) return null;
 
   if (phase !== 'open' || !ps.items[idx]) {
+    const free = ps.free || ps.source === 'gift';
+    const reveal = () => {
+      if (phase !== 'ready') return;
+      audio.sfx('tap');
+      if (!ps.items.length) { setTapped(true); openChest(); } else burst();
+    };
     return (
-      <div className="overlay" onClick={() => { if (phase === 'closed') { openChest(); } }}>
-        <div className="chest-wrap">
-          <div className={`chest-glow ${phase === 'opening' ? tier : ''}`} />
-          {phase === 'opening' && <div className="burst" />}
-          <div className={`chest ${phase === 'opening' ? 'open shake' : ''}`}>
-            <div className="box" /><div className="lid" /><div className="ribbon" />
-          </div>
+      <div className={`overlay gift-stage ${phase === 'burst' ? 'bursting' : ''}`} onClick={reveal} role="button" aria-label="Tap to reveal">
+        <div className="gift-flare"><span className="rays" /><span className="core" /><span className="halo" /></div>
+        <p className="gift-label">{free ? 'Free gift' : 'New design'}</p>
+        <div className="gift-box">
+          <div className="gb-lid"><span className="gb-ribbon-v" /></div>
+          <div className="gb-base"><span className="gb-ribbon-v" /><span className="gb-mark">FLARE</span><span className="gb-sub">atelier</span></div>
+          <div className="gb-bow"><span className="l" /><span className="r" /><span className="k" /></div>
         </div>
-        <p className="display" style={{ fontSize: 22, fontStyle: 'italic', marginTop: 26 }}>{phase === 'closed' ? 'Tap to open' : '…'}</p>
+        <p className="gift-tap">Tap to reveal</p>
+        {phase === 'burst' && (
+          <div className={`gift-burst ${tier}`}>
+            <span className="flash" /><span className="ring r1" /><span className="ring r2" /><span className="ring r3" />
+            {SPARKS.map((p, k) => <i key={k} style={{ ['--a' as string]: `${p.a}deg`, ['--d' as string]: `${p.d}px`, ['--s' as string]: `${p.s}px`, ['--c' as string]: p.c, animationDuration: `${p.t}s` } as React.CSSProperties} />)}
+          </div>
+        )}
       </div>
     );
   }

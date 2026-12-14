@@ -44,12 +44,12 @@ export function Hub() {
         })}
       </div>
 
-      <Hotspot x={17} y={60} icon="👗" label="Wardrobe" n={newItems} onClick={() => go('wardrobe')} />
-      <Hotspot x={82} y={47} icon="📌" label="Memory Board" n={unseenMem} onClick={() => go('memories')} />
-      <Hotspot x={74} y={68} icon="⧖" label="Stability" onClick={() => set({ bubble: { text: s.stab > 40 ? 'Holding. Barely. Like your posture.' : s.stab >= 20 ? 'The walls are getting thin. I can hear the other lives breathing.' : `${herName()}. I'm serious now. Do something good. Fast.`, key: Date.now() } })} />
-      <Hotspot x={46} y={77} icon="🎨" label="Redecorate" onClick={() => { go('design'); setTimeout(() => say('design'), 300); }} />
-      {avatarsOn && <Hotspot x={12} y={24} icon="🪞" label="You" onClick={() => set({ avatarEdit: true })} />}
-      <Hotspot x={88} y={24} icon="💎" label="Store" onClick={() => { set({ storeOpen: true }); say('store'); }} />
+      <Hotspot x={17} y={60} icon="wardrobe" label="Wardrobe" n={newItems} onClick={() => go('wardrobe')} />
+      <Hotspot x={82} y={47} icon="memories" label="Memory Board" n={unseenMem} onClick={() => go('memories')} />
+      <Hotspot x={74} y={68} icon="stability" label="Stability" onClick={() => set({ bubble: { text: s.stab > 40 ? 'Holding. Barely. Like your posture.' : s.stab >= 20 ? 'The walls are getting thin. I can hear the other lives breathing.' : `${herName()}. I'm serious now. Do something good. Fast.`, key: Date.now() } })} />
+      <Hotspot x={46} y={77} icon="redecorate" label="Redecorate" onClick={() => { go('design'); setTimeout(() => say('design'), 300); }} />
+      {avatarsOn && <Hotspot x={12} y={24} icon="you" label="You" onClick={() => set({ avatarEdit: true })} />}
+      <Hotspot x={88} y={24} icon="store" label="Store" onClick={() => { set({ storeOpen: true }); say('store'); }} />
 
       <Orb style={{ left: '24%', top: '40%' }} talking={talk} onClick={() => say('idle')} />
       <Bubble style={{ left: '30%', top: 'calc(40% - 70px)' }} />
@@ -75,10 +75,11 @@ export function Hub() {
   );
 }
 
+/** A tappable spot in the studio, with one of the white line icons (public/icons/hub-<icon>.webp). */
 function Hotspot({ x, y, icon, label, n, onClick }: { x: number; y: number; icon: string; label: string; n?: number; onClick: () => void }) {
   return (
     <button className="hotspot" style={{ left: `${x}%`, top: `${y}%` }} onClick={() => { audio.sfx('tap'); onClick(); }}>
-      <span className="ring" style={{ position: 'relative' }}>{icon}{!!n && <span className="badge-n">{n}</span>}</span>
+      <span className="ring" style={{ position: 'relative' }}><img className="hub-ic" src={`${import.meta.env.BASE_URL}icons/hub-${icon}.webp`} alt="" draggable={false} />{!!n && <span className="badge-n">{n}</span>}</span>
       <span className="lbl">{label}</span>
     </button>
   );
