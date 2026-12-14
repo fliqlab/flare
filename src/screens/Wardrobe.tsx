@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useGame } from '../state/store';
 import { Gem, ItemCard, TopBar } from '../components/Bits';
 import { Img } from '../components/Media';
-import { config, GUY_INFO, GUYS, items, memoryScenes, SLOT_LABEL, studio, type Guy, type Slot } from '../content';
+import { beatCode, config, GUY_INFO, GUYS, items, memoryScenes, SLOT_LABEL, studio, type Guy, type Slot } from '../content';
 import { RULES } from '../content';
 import { legendaryChance } from '../game/gacha';
 import { audio } from '../audio/audio';
@@ -80,7 +80,7 @@ export function MemoryBoard() {
           <div className="board">
             {all.map((it) => s.owned[it.id] ? (
               <button key={it.id} className="mem-tile" onClick={() => set({ memoryView: it.id })}>
-                <Img code={memoryScenes[it.id] ? `MEM.${it.id}.1` : `MEM.${it.id}`} />
+                <Img code={memoryScenes[it.id] ? beatCode(it.id, memoryScenes[it.id], 0) : `MEM.${it.id}`} />
                 <span className="r"><span className={`badge ${it.rarity}`}>{it.rarity}</span></span>
                 <span className="t">{memoryScenes[it.id]?.title ?? it.memory}</span>
               </button>

@@ -61,7 +61,10 @@ export interface DateDef {
   id: string; who: 'HER' | 'HIM'; guy: Guy | null; setting: string; settingTags: string[]; tasteTags: string[];
   class: MemClass | null; slots: Slot[]; brief: string; tips?: string[];
 }
-export interface MemoryScene { guy: Guy; title: string; beats: { img: string; her?: boolean; lines: { who: string; text: string }[] }[] }
+/** A memory scene. A beat's image is MEM.<id>.<beat number> unless it names its own code (the studio sets one
+ *  when beats are added, removed or moved, so the images stay with their beats). */
+export interface MemoryScene { guy: Guy; title: string; beats: { img: string; code?: string; her?: boolean; lines: { who: string; text: string }[] }[] }
+export const beatCode = (id: string, scene: MemoryScene | undefined, beat: number) => scene?.beats[beat]?.code ?? `MEM.${id}.${beat + 1}`;
 export interface StudioOption { id: string; label: string; desc: string; price: { coins?: number; gems?: number } }
 export interface StudioSlot { id: string; label: string; options: StudioOption[] }
 export interface PULine { choice: string; reply: string; thought: string }
@@ -75,7 +78,13 @@ export const RULES = ART === 'cgi'
 export const items = (itemsJson as unknown as Item[]).filter((i) => i.rarity !== 'basic' || !RULES.basics || RULES.basics.has(i.id));
 export const itemById = new Map(items.map((i) => [i.id, i]));
 // an item without a memory (v3: R01) has no memory scene either
-export const memoryScenes = Object.fromEntries(Object.entries(memoriesJson as unknown as Record<string, MemoryScene>).filter(([id]) => itemById.get(id)?.memory != null)) as Record<string, MemoryScene>;
+const usedScenes = (all: Record<string, MemoryScene>) => Object.fromEntries(Object.entries(all).filter(([id]) => itemById.get(id)?.memory != null)) as Record<string, MemoryScene>;
+export const memoryScenes = usedScenes(memoriesJson as unknown as Record<string, MemoryScene>);
+/** The studio's edited memory scenes (live overrides), in place of the built ones. */
+export function replaceMemories(all: Record<string, MemoryScene>) {
+  for (const k of Object.keys(memoryScenes)) delete memoryScenes[k];
+  Object.assign(memoryScenes, usedScenes(all));
+}
 export const studio = studioJson as unknown as { slots: StudioSlot[] };
 export const powerups = powerupsJson as unknown as {
   categories: Record<PUCat, { label: string; icon: string; color: string; examples: string[] }>;

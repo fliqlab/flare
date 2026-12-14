@@ -15,7 +15,8 @@ const TMP = '.bake-tmp';
 await mkdir(TMP, { recursive: true });
 const report = [];
 
-for (const variant of ['cgi', 'photo'].filter((v) => !only || v === only)) {
+// memory scenes are shared by both copies: the CGI copy's edits win, so it is baked last
+for (const variant of ['photo', 'cgi'].filter((v) => !only || v === only)) {
   const ov = await (await fetch(`${PROXY}/overrides?variant=${variant}&t=${Date.now()}`)).json();
   // images
   const recipesFile = 'art/cgi/v3/recipes.json';
@@ -39,10 +40,17 @@ for (const variant of ['cgi', 'photo'].filter((v) => !only || v === only)) {
     report.push(`image ${variant} ${name}`);
   }
   if (recipes) await writeFile(recipesFile, JSON.stringify(recipes, null, 1));
-  // script lines
+  // the script: the whole edited script when the studio has one, otherwise single-line edits
   const storyFile = variant === 'cgi' ? 'content/cgi/story.json' : 'content/story.json';
   const story = JSON.parse(await readFile(storyFile, 'utf8'));
   const memories = JSON.parse(await readFile('content/memories.json', 'utf8'));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (ov.script) {
+    const next = { ...story, episodes: ov.script.story.episodes, dates: ov.script.story.dates };
+    if (!same(next, story)) { await writeFile(storyFile, JSON.stringify(next, null, 1)); report.push(`edited script (rev ${ov.script.rev}) into ${storyFile}`); }
+    if (!same(ov.script.memories, memories)) { await writeFile('content/memories.json', JSON.stringify(ov.script.memories, null, 1)); report.push(`edited memory scenes into content/memories.json (from the ${variant} copy)`); }
+    continue;
+  }
   const all = collectLines(story, memories);
   const n = applyLines(all.filter((l) => !l.id.startsWith('mem:')), ov.lines ?? {});
   const m = applyLines(all.filter((l) => l.id.startsWith('mem:')), ov.lines ?? {});

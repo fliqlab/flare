@@ -19,7 +19,8 @@
 //        a re-roll, not saved yet; model 'flux' (default, falls back to Nano Banana 2 on failure) or 'nano'
 //   POST /studio/save-image { variant, name, url, prompt }   keep a re-roll as <name>
 //   POST /studio/revert-image { variant, name }               back to the built image
-//   POST /studio/line { variant, id, text, orig }             edit a script line (text null = revert)
+//   POST /studio/line { variant, id, text, orig }             edit a script line (text null = revert; legacy)
+//   POST /studio/script { variant, story, memories, base, rev } the whole edited script (story null = discard)
 // KV binding STUDIO holds ov:<variant> (the overrides JSON) and img:<variant>:<name> (image bytes).
 // Secrets: RUNWARE_API_KEY (required), ANTHROPIC_API_KEY (optional, used for /line if set).
 // Vars: ALLOWED_ORIGINS (comma list), ASSET_HOSTS (comma list of hosts allowed in image URLs),
@@ -231,6 +232,22 @@ async function studio(path, body, env, selfHost) {
     else ov.lines[id] = { text: clip(body.text, 600), orig: clip(body.orig, 600) };
     await writeOv(env, variant, ov);
     return { ok: true };
+  }
+  if (path === '/studio/script') {
+    // The whole edited script (story + memory scenes), so lines and images can be added, removed and moved.
+    // rev guards against two tabs overwriting each other; story null discards the live script edits.
+    const ov = await readOv(env, variant);
+    const rev = ov.script?.rev ?? 0;
+    if (Number(body.rev ?? 0) !== rev) throw Object.assign(new Error(`conflict: the script was saved elsewhere (now at rev ${rev}); reload to get it`), { status: 409 });
+    if (body.story == null) { delete ov.script; await writeOv(env, variant, ov); return { ok: true, rev: 0 }; }
+    const st = body.story; const mem = body.memories;
+    if (typeof st !== 'object' || typeof st.episodes !== 'object' || typeof st.dates !== 'object' || typeof mem !== 'object' || mem === null) throw new Error('bad script');
+    const size = JSON.stringify(st).length + JSON.stringify(mem).length;
+    if (size > 2e6) throw new Error('script too big');
+    ov.script = { story: st, memories: mem, base: clip(body.base, 40), rev: rev + 1, at: Date.now() };
+    ov.lines = {}; // single-line edits are folded into the whole script from now on
+    await writeOv(env, variant, ov);
+    return { ok: true, rev: rev + 1 };
   }
   throw new Error('not found');
 }

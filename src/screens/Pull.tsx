@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useGame } from '../state/store';
 import { mediaUrl, Img } from '../components/Media';
 import { Gem, Orb } from '../components/Bits';
-import { config, GUY_INFO, itemById, memoryScenes, RARITY_LABEL, type Item } from '../content';
+import { beatCode, config, GUY_INFO, itemById, memoryScenes, RARITY_LABEL, type Item } from '../content';
 import { audio } from '../audio/audio';
 
 const best = (its: Item[]) => (its.some((i) => i.rarity === 'legendary') ? 'legendary' : its.some((i) => i.rarity === 'rare') ? 'rare' : 'common');
@@ -142,7 +142,7 @@ export function MemoryViewer() {
   };
   return (
     <div className="mem-view" onClick={nextLine}>
-      <div key={beat} style={{ position: 'absolute', inset: 0, animation: 'fadeIn .9s ease both' }}><Img code={`MEM.${id}.${beat + 1}`} className={legendary ? 'kb' : ''} /></div>
+      <div key={beat} style={{ position: 'absolute', inset: 0, animation: 'fadeIn .9s ease both' }}><Img code={beatCode(id, scene, beat)} className={legendary ? 'kb' : ''} /></div>
       <div className="vignette" />
       <div className="mem-label">{scene.title}</div>
       {ln && (
@@ -182,7 +182,7 @@ export function MemCard() {
   return (
     <div className="overlay memcard-wrap">
       <div className="memcard" style={{ ['--accent' as string]: accent }}>
-        <div className="memcard-img"><Img code={scene ? `MEM.${it.id}.1` : `MEM.${it.id}`} /></div>
+        <div className="memcard-img"><Img code={scene ? beatCode(it.id, scene, 0) : `MEM.${it.id}`} /></div>
         <h3>Memory unlocked</h3>
         <p className="fine">{scene ? scene.title : `A memory with ${GUY_INFO[it.guy].short}`}{mc.ids.length > 1 ? ` · +${mc.ids.length - 1} more` : ''}</p>
         <button className="btn primary wide" onClick={play}>▶ Play memory</button>
