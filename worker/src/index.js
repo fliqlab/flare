@@ -122,6 +122,8 @@ async function reveal(body, env) {
 }
 
 const AVATARS = ['alicia', 'nia', 'rose', 'model'];
+// the dates where the player styles him: his reference sheet stands in for her avatar
+const GUYS = ['daniel', 'theo', 'kai'];
 function liveBase(body, env) {
   const base = String(body.base || '');
   if (!base.endsWith('/') || !assetOk(base, env)) throw new Error('base url not allowed');
@@ -134,17 +136,20 @@ function lookOk(url, env) {
 
 async function look(body, env) {
   const base = liveBase(body, env);
-  const av = AVATARS.includes(body.avatar) ? body.avatar : 'alicia';
+  const guy = GUYS.includes(body.avatar) ? body.avatar : null;
+  const av = guy || (AVATARS.includes(body.avatar) ? body.avatar : 'alicia');
   const items = (Array.isArray(body.items) ? body.items : []).slice(0, 4).map((i) => ({ name: clip(i.name, 60), slot: clip(i.slot, 12), thumb: i.thumb })).filter((i) => assetOk(i.thumb, env));
-  const refs = [`${base}avatar.${av}.jpg`, ...items.map((i) => i.thumb)];
-  const who = av === 'model' ? 'Image 1 is the fashion model: keep her, her hair and her face turned partly away in shadow' : 'Image 1 is her character sheet: keep her face, skin tone, eyes and her exact hairstyle, length and colour (braids stay braids, curls stay curls)';
+  const refs = [guy ? `${base}sheet.${guy}.jpg` : `${base}avatar.${av}.jpg`, ...items.map((i) => i.thumb)];
+  const who = guy ? `Image 1 is his character sheet: keep his face, skin tone, eyes, build and his exact hairstyle and hair colour${clip(body.age, 40) ? `, as he looks at ${clip(body.age, 40)}` : ''}`
+    : av === 'model' ? 'Image 1 is the fashion model: keep her, her hair and her face turned partly away in shadow' : 'Image 1 is her character sheet: keep her face, skin tone, eyes and her exact hairstyle, length and colour (braids stay braids, curls stay curls)';
+  const [one, she, her] = guy ? ['man', 'He', 'him'] : ['woman', 'She', 'her'];
   const worn = items.map((i, k) => `the ${i.name.toLowerCase()} (image ${k + 2})`).join(', ');
   const rest = clip(body.rest, 160);
   const prompt = `${STYLE_CGI}
-Full-body fashion reference of exactly one woman (a single person, shown once) on a plain light-grey studio background, standing in a relaxed three-quarter pose, head to toe in frame.
+Full-body fashion reference of exactly one ${one} (a single person, shown once) on a plain light-grey studio background, standing in a relaxed three-quarter pose, head to toe in frame.
 ${who}.
-${items.length ? `She wears ${worn}, matching each piece's colour, material and shape exactly.${rest ? ` For anything not listed she keeps ${rest}.` : ''}` : `She wears ${rest || 'her own clothes from image 1'}.`}
-The picture shows only her, once: no item cards, no product shots, no second figure.`;
+${items.length ? `${she} wears ${worn}, matching each piece's colour, material and shape exactly.${rest ? ` For anything not listed ${she.toLowerCase()} keeps ${rest}.` : ''}` : `${she} wears ${rest || `the clothes from image 1`}.`}
+The picture shows only ${her}, once: no item cards, no product shots, no second figure.`;
   const r = await runware(env, { taskType: 'imageInference', model: env.IMAGE_MODEL || 'bfl:flux@3-image-klein', width: 576, height: 1024, numberResults: 1, outputFormat: 'JPG', positivePrompt: prompt, inputs: { referenceImages: refs } });
   return { url: r.imageURL };
 }

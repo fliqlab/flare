@@ -1,10 +1,10 @@
 {
  "R01": { "guy": "THEO", "title": "Four A.M. Colours", "beats": [
-  { "img": "Point of view at 4 a.m. in a cluttered art studio lit by one warm lamp: the man, sleeves rolled, bent over a long table painting silk with aurora greens and violets, paint on his forearms.", "lines": [{ "who": "NAR", "text": "His studio. Four a.m. I wasn't supposed to see this." }] },
+  { "img": "Point of view at 4 a.m. in a cluttered art studio lit by one warm lamp: the man, sleeves rolled, bent over a long table painting silk with aurora greens and violets, paint on his forearms.", "lines": [{ "who": "NAR", "text": "His studio. Four a.m. I'm not supposed to see this." }] },
   { "img": "Point of view: the man looks up from the painted silk, startled, then smiles slowly, a brush still in his hand, lamp light on his face.", "lines": [{ "who": "THEO", "text": "You weren't supposed to be awake." }, { "who": "ALICIA", "text": "Neither were you." }] },
   { "img": "Close on a long strip of silk on the table, painted in glowing aurora colours, still wet, the man's paint-stained fingers smoothing it.", "lines": [{ "who": "THEO", "text": "I kept seeing you in these colours. I couldn't stop." }] },
   { "img": "Point of view: the man holds out the first strip of damp painted silk with both hands, offering it like something fragile.", "lines": [{ "who": "THEO", "text": "First one's always yours." }] },
-  { "img": "Point of view: her hands holding the damp aurora silk against the lamp light, the man's blurred smile beyond it.", "lines": [{ "who": "NAR", "text": "It was still wet. I didn't care. I held it like a heartbeat." }] }
+  { "img": "Point of view: her hands holding the damp aurora silk against the lamp light, the man's blurred smile beyond it.", "lines": [{ "who": "NAR", "text": "It's still wet. I don't care. I hold it like a heartbeat." }] }
  ]},
  "R02": { "guy": "THEO", "title": "Don't Breathe", "beats": [
   { "img": "Night street, point of view running beside the man, his hand gripping hers, blue police lights flaring at the end of the block.", "lines": [{ "who": "THEO", "text": "Left. Left! Okay, not left." }] },
@@ -28,7 +28,7 @@
   { "img": "Point of view: the man very close, foreheads almost touching, paint glowing faintly on both of them.", "lines": [{ "who": "NAR", "text": "I didn't want him to stop. I still don't." }] }
  ]},
  "R05": { "guy": "DANIEL", "title": "Save Me", "beats": [
-  { "img": "A junior formal in a decorated college gym, balloons and fairy lights, the man in a tailored varsity formal tux standing stiffly beside a dance floor.", "lines": [{ "who": "NAR", "text": "Junior formal. He came with someone else. That was fine. That was totally fine." }] },
+  { "img": "A junior formal in a decorated college gym, balloons and fairy lights, the man in a tailored varsity formal tux standing stiffly beside a dance floor.", "lines": [{ "who": "NAR", "text": "Junior formal. He's here with someone else. That's fine. That's totally fine." }] },
   { "img": "Across the crowded dance floor, the man catches the camera's eye, a helpless half-smile.", "lines": [{ "who": "NAR", "text": "Across the room, he finds me. Like he always does." }] },
   { "img": "Close on the man mouthing two words across the room, eyebrows raised, pleading and funny.", "lines": [{ "who": "DANIEL", "text": "(mouthing) Save me." }] },
   { "img": "Later at the edge of the dance floor, the man loosening his tie, sitting on the stage steps alone, relieved.", "lines": [{ "who": "DANIEL", "text": "We called it. Mutually. Very mature. I'm a free man." }] },
@@ -38,7 +38,7 @@
   { "img": "A university library at 3 a.m. during finals: green desk lamps, stacks of books, the man in a cashmere sweater yawning over his notes.", "lines": [{ "who": "DANIEL", "text": "Ten more minutes. Then I'm a functioning human again." }] },
   { "img": "Point of view: the man's head slowly tipping onto her shoulder, eyes closed, a highlighter still in his hand.", "lines": [{ "who": "NAR", "text": "Ten minutes later, he's asleep. On me." }] },
   { "img": "Close on the sleeping man's face on a cream cashmere wrap draped over her shoulder, lamp light, peaceful.", "lines": [{ "who": "NAR", "text": "I could move. My arm is numb. I don't move." }] },
-  { "img": "The library clock on the wall reading just past four, the man still sleeping on her shoulder in the foreground blur.", "lines": [{ "who": "NAR", "text": "An hour. I stayed still for an hour so I wouldn't wake him." }] },
+  { "img": "The library clock on the wall reading just past four, the man still sleeping on her shoulder in the foreground blur.", "lines": [{ "who": "NAR", "text": "An hour. I've stayed still for an hour so I won't wake him." }] },
   { "img": "Point of view: the man waking, blinking up, embarrassed and soft, hair messy.", "lines": [{ "who": "DANIEL", "text": "Did I... how long was I... you should've woken me." }, { "who": "ALICIA", "text": "Nah." }] }
  ]},
  "R07": { "guy": "DANIEL", "title": "Caps in the Air", "beats": [
@@ -74,7 +74,7 @@
   { "img": "Point of view: the man turning toward her, snow in his hair, nervous and certain all at once.", "lines": [{ "who": "DANIEL", "text": "I had a speech. Five pages. I threw it out." }] },
   { "img": "Low angle: the man kneeling in the snow with an open ring box, no speech at all, eyes shining.", "lines": [{ "who": "DANIEL", "text": "It was always you." }] },
   { "img": "Close two-shot: the woman crying and laughing, kissing him in the falling snow, his hands on her face.", "her": true, "lines": [{ "who": "ALICIA", "text": "Yes. Dios mío, yes." }] },
-  { "img": "Wide: the two of them embracing on the snowy rooftop as the city lights behind them switch on one by one, warm gold against blue.", "her": true, "lines": [{ "who": "NAR", "text": "Behind him, the whole city turns its lights on. One by one. Like it was waiting too." }] }
+  { "img": "Wide: the two of them embracing on the snowy rooftop as the city lights behind them switch on one by one, warm gold against blue.", "her": true, "lines": [{ "who": "NAR", "text": "Behind him, the whole city turns its lights on. One by one. Like it's been waiting too." }] }
  ]},
  "L02": { "guy": "THEO", "title": "LUMEN's Last Wall", "beats": [
   { "img": "Night: a giant glowing mural covering an entire building, two lovers painted in aurora colours, a crowd gathering in the street below with phones raised.", "her": true, "lines": [{ "who": "NAR", "text": "The whole building. Us. Glowing over Brooklyn." }] },

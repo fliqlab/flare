@@ -65,8 +65,8 @@ export async function health(proxy: string) {
 }
 
 /** CGI copy: her full-body look from her avatar sheet and the pieces she has on so far. */
-export async function liveLook(r: { proxy: string; avatar: string; rest: string; items: Item[]; timeoutMs: number }): Promise<string> {
-  const body = { base: publicUrl('live/'), avatar: r.avatar, rest: r.rest, items: r.items.map((i) => ({ name: i.name, slot: i.slot, thumb: publicUrl(`live/items/${i.id}.jpg`) })) };
+export async function liveLook(r: { proxy: string; avatar: string; rest: string; age?: string; items: Item[]; timeoutMs: number }): Promise<string> {
+  const body = { base: publicUrl('live/'), avatar: r.avatar, rest: r.rest, age: r.age, items: r.items.map((i) => ({ name: i.name, slot: i.slot, thumb: publicUrl(`live/items/${i.id}.jpg`) })) };
   return (await post<{ url: string }>(r.proxy, '/look', body, r.timeoutMs, 'look')).url;
 }
 
