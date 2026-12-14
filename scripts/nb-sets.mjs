@@ -127,7 +127,7 @@ export function define({ shot, set }) {
   });
   shot('D01.2.5', {
     loc: 'DORM_HALL', who: [dan18],
-    shot: `Medium shot at the bottom of the dorm stairwell: Daniel, eighteen, catches his reflection in the glass door and stands up straighter, surprised and pleased, turning toward the camera. He wears ${DAN.date}.`,
+    shot: `Medium full-length shot of exactly one person, Daniel, eighteen, standing alone at the bottom of the dorm stairwell, standing up straighter, surprised and pleased with how he looks, glancing down at his own outfit and then up at the camera. He wears ${DAN.date}. No mirror and no reflection of him in the shot.`,
     light: 'Evening, warm stairwell light.',
   });
   shot('D01.2.6', {
@@ -162,8 +162,8 @@ export function define({ shot, set }) {
   });
   shot('D01.5.1.alicia', {
     av: true, loc: 'CAMPUS_QUAD', who: [her18, dan18],
-    shot: `Medium wide shot of Daniel and Alicia, both eighteen, walking close together toward the camera along a path across the dark quad, smiling. Daniel wears a grey crewneck sweater and charcoal suit trousers; his navy blazer is draped over Alicia's shoulders, over ${HER.formal}.`,
-    light: 'Night: iron lamp posts, warm pools of light.',
+    shot: `Medium wide shot of Daniel and Alicia, both eighteen, walking close together toward the camera along a path across the dark quad, smiling. Daniel is in his shirtsleeves: a grey crewneck sweater and charcoal suit trousers, no jacket, because he has draped his navy blazer around Alicia's shoulders. Under the navy blazer she wears an oatmeal knit midi dress and tan loafers.`,
+    light: 'Night: iron lamp posts, warm pools of light, a clear starry sky with no aurora.',
   });
 
   // ---- T01: the Doyle house, the bar, the mural
@@ -185,7 +185,7 @@ export function define({ shot, set }) {
   });
   shot('T01.2.2.alicia', {
     av: true, loc: 'DOYLE_KITCHEN', who: [her],
-    shot: `Extreme close-up of Alicia's face as she frowns nervously down at her phone. She wears ${HER.theo}.`,
+    shot: `Extreme close-up of Alicia's face, with her long wavy chestnut hair, as she frowns nervously down at her phone. She wears ${HER.theo}.`,
     light: 'Morning light in the kitchen.',
   });
   shot('T01.2.3', {
@@ -220,7 +220,7 @@ export function define({ shot, set }) {
   });
   shot('T01.4.2.alicia', {
     av: true, painted: true, loc: 'BUSHWICK_STREET', who: [{ id: 'theo', face: true }, { id: 'alicia', face: true, note: 'the face painted in the mural behind him is hers: match her face, skin tone and hair, painted in light' }],
-    shot: "Medium shot of Theo at the top of a ladder against a brick wall, turning toward the camera, caught: his dark hoodie hood has fallen back, a smear of green paint on his cheek, a spray can in his hand. Behind him the half-finished mural of Alicia's face glows green.",
+    shot: "Medium shot of Theo at the top of a ladder against a brick wall, turning toward the camera, caught: his dark hoodie hood has fallen back, a smear of green paint on his cheek, a spray can in his hand. Behind him the half-finished mural of Alicia's face, with her long wavy chestnut hair and her features, glows green.",
     light: 'Night: street lamps and the green glow of the mural.',
   });
   shot('T01.4.3.alicia', {
@@ -243,7 +243,7 @@ export function define({ shot, set }) {
   });
   shot('K01.1.3', { words: true,
     loc: 'MAYA_HOUSE',
-    shot: 'Close-up of one empty chair at the candlelit dinner table: an untouched place setting and a small cream place card on the plate with the name "KAI" written in gold. No other text. No people.',
+    shot: 'Close-up looking down at an untouched place setting at the candlelit dinner table, in front of one empty chair: on the white plate stands a folded cream place card, facing the camera and filling the middle of the frame, with the name "KAI" in large gold capital letters. No other text. No people.',
     light: 'Evening candlelight.',
   });
   shot('K01.1.4.alicia', {
@@ -303,7 +303,7 @@ export function define({ shot, set }) {
     ASTRA_HALLWAY: ['A long narrow hallway in the old Brooklyn industrial building, doors along one side, the door at the far end.', 'Night, flickering ceiling lights.', true],
     ASTRA_STUDIO: ['Exterior of an old red-brick industrial building in Brooklyn converted into design studios: tall factory windows, ivy, a wide steel door.', 'Late morning sun.'],
     BLOOM_TERRACE: ['Wide shot of the Brooklyn rooftop garden under an enormous rippling green and violet aurora, strings of fairy lights, the Manhattan skyline glowing beyond.', 'Night, lit by the aurora.', true],
-    BUSHWICK_BAR: ['Exterior of a tiny bar on a Bushwick corner: a small glowing window, a hand-painted sign with no readable letters, brick walls with graffiti.', 'Night, warm window light.'],
+    BUSHWICK_BAR: ['Exterior of a tiny bar on a Bushwick corner: a small glowing window, a plain round hanging sign with only a painted record on it and no lettering, brick walls with colourful abstract graffiti shapes.', 'Night, warm window light.'],
     BUSHWICK_STREET: ['An empty Bushwick street at 1 a.m.: wet asphalt, brick warehouses covered in graffiti, steam rising from a grate.', 'Night: orange sodium street lamps reflected in the wet road.', true],
     CAMPUS_QUAD: ['A college quad: a wide lawn, paved paths, iron lamp posts, old brick buildings with a few lit windows, a clear sky.', 'Night: warm lamp light.', true],
     DORM_HALL: ['A college campus on move-in day: old brick dorm buildings, cars with open trunks, cardboard boxes on the lawn.', 'Warm late-summer afternoon light.'],
